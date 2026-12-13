@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>PartyGo · TV</title>
+<title>Party&amp;GO · TV</title>
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
 <style>
@@ -19,8 +19,7 @@
 
   /* Pantalla del código */
   #espera { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; padding: 4vh 4vw; }
-  #espera .logo { font-size: 6vh; font-weight: 800; letter-spacing: .02em; }
-  #espera .logo span { color: #FFC93C; }
+  #espera .logo { height: 22vh; max-width: 86vw; object-fit: contain; }
   #espera .paso { font-size: 3.6vh; color: var(--suave); max-width: 80vw; line-height: 1.35; }
   #espera .paso b { color: var(--texto); }
   #codigo { font-size: 22vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 4vw 2vh 5vw; border-radius: 3vh;
@@ -53,13 +52,15 @@
   .fila .p { font-weight: 900; font-variant-numeric: tabular-nums; }
   .fila.yo { outline: .4vh solid #FFC93C; }
   #pie { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: var(--suave); }
+  #pie .marca { display: flex; align-items: center; gap: 1.5vw; }
+  #pie .marca img { height: 5vh; }
   #ganador { font-size: 9vh; font-weight: 900; color: #FFC93C; }
   button#pantalla { background: none; border: .2vh solid rgba(255,255,255,.3); color: var(--suave); border-radius: 1vh; padding: .6vh 1vw; font-size: 2vh; cursor: pointer; }
 </style>
 </head>
 <body>
 <section id="espera">
-  <div class="logo">🎉 Party<span>Go</span> · 📺</div>
+  <img class="logo" src="logo.webp" alt="Party&amp;GO">
   <div class="paso" id="paso"></div>
   <div id="codigo">····</div>
   <div id="estado"></div>
@@ -77,7 +78,7 @@
     </div>
     <div id="marcador" class="oculto"></div>
   </div>
-  <div id="pie"><span id="pieCodigo"></span><button id="pantalla"></button></div>
+  <div id="pie"><span class="marca"><img src="logo.webp" alt="Party&amp;GO"><span id="pieCodigo"></span></span><button id="pantalla"></button></div>
 </section>
 
 <script>
@@ -85,13 +86,13 @@
   // El relé de PartyGo. La página vive en GitHub Pages; solo la conexión va al relé (no se ve en la barra).
   const RELE = new URLSearchParams(location.search).get('rele') || 'wss://partygo.olmotame.com';
   const TEXTOS = {
-    es: { paso: 'Abre <b>PartyGo</b> en el móvil, toca <b>📺 Ver en la tele</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
-    en: { paso: 'Open <b>PartyGo</b> on your phone, tap <b>📺 Show on TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
-    fr: { paso: 'Ouvre <b>PartyGo</b> sur ton téléphone, touche <b>📺 Voir sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
-    de: { paso: 'Öffne <b>PartyGo</b> auf dem Handy, tippe auf <b>📺 Auf dem Fernseher zeigen</b> und gib diesen Code ein:', conectando: 'Verbinde…', sinRed: 'Keine Verbindung. Neuer Versuch…', esperando: 'Warte auf das Handy…', unido: 'Handy verbunden! Starte eine Partie.', turno: '%s ist dran', marcador: 'Punktestand', gana: '🏆 %s gewinnt!', pantalla: '⛶ Vollbild', codigo: 'Code %s', caducada: 'Dieser Code ist abgelaufen. Lade die Seite neu.' },
-    it: { paso: 'Apri <b>PartyGo</b> sul telefono, tocca <b>📺 Guarda in TV</b> e scrivi questo codice:', conectando: 'Connessione…', sinRed: 'Nessuna connessione. Nuovo tentativo…', esperando: 'In attesa del telefono…', unido: 'Telefono collegato! Inizia una partita.', turno: 'Tocca a %s', marcador: 'Punteggio', gana: '🏆 Vince %s!', pantalla: '⛶ Schermo intero', codigo: 'Codice %s', caducada: 'Questo codice è scaduto. Ricarica la pagina.' },
-    pt: { paso: 'Abre o <b>PartyGo</b> no telemóvel, toca em <b>📺 Ver na TV</b> e escreve este código:', conectando: 'A ligar…', sinRed: 'Sem ligação. A tentar de novo…', esperando: 'À espera do telemóvel…', unido: 'Telemóvel ligado! Começa uma partida.', turno: 'Vez de %s', marcador: 'Pontuação', gana: '🏆 %s ganha!', pantalla: '⛶ Ecrã inteiro', codigo: 'Código %s', caducada: 'Este código expirou. Recarrega a página.' },
-    'pt-BR': { paso: 'Abra o <b>PartyGo</b> no celular, toque em <b>📺 Ver na TV</b> e digite este código:', conectando: 'Conectando…', sinRed: 'Sem conexão. Tentando de novo…', esperando: 'Esperando o celular…', unido: 'Celular conectado! Comece uma partida.', turno: 'Vez de %s', marcador: 'Placar', gana: '🏆 %s ganhou!', pantalla: '⛶ Tela cheia', codigo: 'Código %s', caducada: 'Este código expirou. Recarregue a página.' },
+    es: { paso: 'Abre <b>Party&amp;GO</b> en el móvil, toca <b>📺 Ver en la tele</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
+    en: { paso: 'Open <b>Party&amp;GO</b> on your phone, tap <b>📺 Show on TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
+    fr: { paso: 'Ouvre <b>Party&amp;GO</b> sur ton téléphone, touche <b>📺 Voir sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
+    de: { paso: 'Öffne <b>Party&amp;GO</b> auf dem Handy, tippe auf <b>📺 Auf dem Fernseher zeigen</b> und gib diesen Code ein:', conectando: 'Verbinde…', sinRed: 'Keine Verbindung. Neuer Versuch…', esperando: 'Warte auf das Handy…', unido: 'Handy verbunden! Starte eine Partie.', turno: '%s ist dran', marcador: 'Punktestand', gana: '🏆 %s gewinnt!', pantalla: '⛶ Vollbild', codigo: 'Code %s', caducada: 'Dieser Code ist abgelaufen. Lade die Seite neu.' },
+    it: { paso: 'Apri <b>Party&amp;GO</b> sul telefono, tocca <b>📺 Guarda in TV</b> e scrivi questo codice:', conectando: 'Connessione…', sinRed: 'Nessuna connessione. Nuovo tentativo…', esperando: 'In attesa del telefono…', unido: 'Telefono collegato! Inizia una partita.', turno: 'Tocca a %s', marcador: 'Punteggio', gana: '🏆 Vince %s!', pantalla: '⛶ Schermo intero', codigo: 'Codice %s', caducada: 'Questo codice è scaduto. Ricarica la pagina.' },
+    pt: { paso: 'Abre o <b>Party&amp;GO</b> no telemóvel, toca em <b>📺 Ver na TV</b> e escreve este código:', conectando: 'A ligar…', sinRed: 'Sem ligação. A tentar de novo…', esperando: 'À espera do telemóvel…', unido: 'Telemóvel ligado! Começa uma partida.', turno: 'Vez de %s', marcador: 'Pontuação', gana: '🏆 %s ganha!', pantalla: '⛶ Ecrã inteiro', codigo: 'Código %s', caducada: 'Este código expirou. Recarrega a página.' },
+    'pt-BR': { paso: 'Abra o <b>Party&amp;GO</b> no celular, toque em <b>📺 Ver na TV</b> e digite este código:', conectando: 'Conectando…', sinRed: 'Sem conexão. Tentando de novo…', esperando: 'Esperando o celular…', unido: 'Celular conectado! Comece uma partida.', turno: 'Vez de %s', marcador: 'Placar', gana: '🏆 %s ganhou!', pantalla: '⛶ Tela cheia', codigo: 'Código %s', caducada: 'Este código expirou. Recarregue a página.' },
   };
   const nav = (navigator.language || 'es');
   let lang = nav.startsWith('pt') ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
