@@ -24,7 +24,13 @@
   #espera .paso b { color: var(--texto); }
   #codigo { font-size: 22vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 4vw 2vh 5vw; border-radius: 3vh;
     background: rgba(255,255,255,.08); border: .5vh solid rgba(255,255,255,.18); font-variant-numeric: tabular-nums; }
-  #estado { font-size: 2.6vh; color: var(--suave); min-height: 3vh; }
+  #estado { font-size: 3.4vh; color: var(--suave); min-height: 3vh; }
+  .gente { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vh 1vw; max-width: 86vw; }
+  .gente span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: .6vh 1.6vw; font-weight: 700; animation: entra .35s ease-out; }
+  #espera .gente span { font-size: 3vh; }
+  #pie .gente { justify-content: flex-start; max-width: 60vw; gap: .6vh .6vw; }
+  #pie .gente span { font-size: 1.9vh; padding: .3vh 1vw; }
+  @keyframes entra { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 
   /* Pantalla de juego */
   #juego { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 3vh 4vw; gap: 2vh; min-height: 0; }
@@ -64,6 +70,7 @@
   <div class="paso" id="paso"></div>
   <div id="codigo">····</div>
   <div id="estado"></div>
+  <div id="gente" class="gente"></div>
 </section>
 
 <section id="juego" class="oculto">
@@ -78,7 +85,7 @@
     </div>
     <div id="marcador" class="oculto"></div>
   </div>
-  <div id="pie"><span class="marca"><img src="logo.webp" alt="Party&amp;GO"><span id="pieCodigo"></span></span><button id="pantalla"></button></div>
+  <div id="pie"><span class="marca"><img src="logo.webp" alt="Party&amp;GO"><span id="pieCodigo"></span><span id="pieGente" class="gente"></span></span><button id="pantalla"></button></div>
 </section>
 
 <script>
@@ -86,13 +93,16 @@
   // El relé de PartyGo. La página vive en GitHub Pages; solo la conexión va al relé (no se ve en la barra).
   const RELE = new URLSearchParams(location.search).get('rele') || 'wss://partygo.olmotame.com';
   const TEXTOS = {
-    es: { paso: 'Abre <b>Party&amp;GO</b> en el móvil, toca <b>📺 Ver en la tele</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
-    en: { paso: 'Open <b>Party&amp;GO</b> on your phone, tap <b>📺 Show on TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
-    fr: { paso: 'Ouvre <b>Party&amp;GO</b> sur ton téléphone, touche <b>📺 Voir sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
-    de: { paso: 'Öffne <b>Party&amp;GO</b> auf dem Handy, tippe auf <b>📺 Auf dem Fernseher zeigen</b> und gib diesen Code ein:', conectando: 'Verbinde…', sinRed: 'Keine Verbindung. Neuer Versuch…', esperando: 'Warte auf das Handy…', unido: 'Handy verbunden! Starte eine Partie.', turno: '%s ist dran', marcador: 'Punktestand', gana: '🏆 %s gewinnt!', pantalla: '⛶ Vollbild', codigo: 'Code %s', caducada: 'Dieser Code ist abgelaufen. Lade die Seite neu.' },
-    it: { paso: 'Apri <b>Party&amp;GO</b> sul telefono, tocca <b>📺 Guarda in TV</b> e scrivi questo codice:', conectando: 'Connessione…', sinRed: 'Nessuna connessione. Nuovo tentativo…', esperando: 'In attesa del telefono…', unido: 'Telefono collegato! Inizia una partita.', turno: 'Tocca a %s', marcador: 'Punteggio', gana: '🏆 Vince %s!', pantalla: '⛶ Schermo intero', codigo: 'Codice %s', caducada: 'Questo codice è scaduto. Ricarica la pagina.' },
-    pt: { paso: 'Abre o <b>Party&amp;GO</b> no telemóvel, toca em <b>📺 Ver na TV</b> e escreve este código:', conectando: 'A ligar…', sinRed: 'Sem ligação. A tentar de novo…', esperando: 'À espera do telemóvel…', unido: 'Telemóvel ligado! Começa uma partida.', turno: 'Vez de %s', marcador: 'Pontuação', gana: '🏆 %s ganha!', pantalla: '⛶ Ecrã inteiro', codigo: 'Código %s', caducada: 'Este código expirou. Recarrega a página.' },
-    'pt-BR': { paso: 'Abra o <b>Party&amp;GO</b> no celular, toque em <b>📺 Ver na TV</b> e digite este código:', conectando: 'Conectando…', sinRed: 'Sem conexão. Tentando de novo…', esperando: 'Esperando o celular…', unido: 'Celular conectado! Comece uma partida.', turno: 'Vez de %s', marcador: 'Placar', gana: '🏆 %s ganhou!', pantalla: '⛶ Tela cheia', codigo: 'Código %s', caducada: 'Este código expirou. Recarregue a página.' },
+    es: { elige: '👑 %s elige el juego en su móvil', paso: 'Abre <b>Party&amp;GO</b> en el móvil, toca <b>📺 Ver en la tele</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
+    en: { elige: '👑 %s is picking a game on their phone', paso: 'Open <b>Party&amp;GO</b> on your phone, tap <b>📺 Show on TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
+    fr: { elige: '👑 %s choisit le jeu sur son téléphone', paso: 'Ouvre <b>Party&amp;GO</b> sur ton téléphone, touche <b>📺 Voir sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
+    de: { elige: '👑 %s wählt das Spiel auf dem Handy', paso: 'Öffne <b>Party&amp;GO</b> auf dem Handy, tippe auf <b>📺 Auf dem Fernseher zeigen</b> und gib diesen Code ein:', conectando: 'Verbinde…', sinRed: 'Keine Verbindung. Neuer Versuch…', esperando: 'Warte auf das Handy…', unido: 'Handy verbunden! Starte eine Partie.', turno: '%s ist dran', marcador: 'Punktestand', gana: '🏆 %s gewinnt!', pantalla: '⛶ Vollbild', codigo: 'Code %s', caducada: 'Dieser Code ist abgelaufen. Lade die Seite neu.' },
+    it: { elige: '👑 %s sceglie il gioco sul telefono', paso: 'Apri <b>Party&amp;GO</b> sul telefono, tocca <b>📺 Guarda in TV</b> e scrivi questo codice:', conectando: 'Connessione…', sinRed: 'Nessuna connessione. Nuovo tentativo…', esperando: 'In attesa del telefono…', unido: 'Telefono collegato! Inizia una partita.', turno: 'Tocca a %s', marcador: 'Punteggio', gana: '🏆 Vince %s!', pantalla: '⛶ Schermo intero', codigo: 'Codice %s', caducada: 'Questo codice è scaduto. Ricarica la pagina.' },
+    pt: { elige: '👑 %s escolhe o jogo no telemóvel', paso: 'Abre o <b>Party&amp;GO</b> no telemóvel, toca em <b>📺 Ver na TV</b> e escreve este código:', conectando: 'A ligar…', sinRed: 'Sem ligação. A tentar de novo…', esperando: 'À espera do telemóvel…', unido: 'Telemóvel ligado! Começa uma partida.', turno: 'Vez de %s', marcador: 'Pontuação', gana: '🏆 %s ganha!', pantalla: '⛶ Ecrã inteiro', codigo: 'Código %s', caducada: 'Este código expirou. Recarrega a página.' },
+    'pt-BR': { elige: '👑 %s escolhe o jogo no celular', paso: 'Abra o <b>Party&amp;GO</b> no celular, toque em <b>📺 Ver na TV</b> e digite este código:', conectando: 'Conectando…', sinRed: 'Sem conexão. Tentando de novo…', esperando: 'Esperando o celular…', unido: 'Celular conectado! Comece uma partida.', turno: 'Vez de %s', marcador: 'Placar', gana: '🏆 %s ganhou!', pantalla: '⛶ Tela cheia', codigo: 'Código %s', caducada: 'Este código expirou. Recarregue a página.' },
+    nl: { elige: '👑 %s kiest een spel op de telefoon', paso: 'Open <b>Party&amp;GO</b> op je telefoon, tik op <b>📺 Op de tv</b> en voer deze code in:', conectando: 'Verbinden…', sinRed: 'Geen verbinding. Opnieuw proberen…', esperando: 'Wachten op een telefoon…', unido: 'Telefoon verbonden! Start een spel.', turno: '%s is aan de beurt', marcador: 'Scorebord', gana: '🏆 %s wint!', pantalla: '⛶ Volledig scherm', codigo: 'Code %s', caducada: 'Deze code is verlopen. Herlaad de pagina.' },
+    pl: { elige: '👑 %s wybiera grę w telefonie', paso: 'Otwórz <b>Party&amp;GO</b> w telefonie, dotknij <b>📺 Pokaż w telewizorze</b> i wpisz ten kod:', conectando: 'Łączenie…', sinRed: 'Brak połączenia. Ponawiam…', esperando: 'Czekam na telefon…', unido: 'Telefon połączony! Zacznij grę.', turno: 'Kolej: %s', marcador: 'Wyniki', gana: '🏆 Wygrywa: %s!', pantalla: '⛶ Pełny ekran', codigo: 'Kod %s', caducada: 'Ten kod wygasł. Odśwież stronę.' },
+    ca: { elige: '👑 %s tria el joc al mòbil', paso: 'Obre <b>Party&amp;GO</b> al mòbil, toca <b>📺 Veure a la tele</b> i escriu aquest codi:', conectando: 'Connectant…', sinRed: 'Sense connexió. Tornant-ho a provar…', esperando: 'Esperant el mòbil…', unido: 'Mòbil connectat! Comença una partida.', turno: 'Torn de %s', marcador: 'Marcador', gana: '🏆 Guanya %s!', pantalla: '⛶ Pantalla completa', codigo: 'Codi %s', caducada: 'Aquest codi ha caducat. Torna a carregar la pàgina.' },
   };
   const nav = (navigator.language || 'es');
   let lang = nav.startsWith('pt') ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
@@ -100,6 +110,8 @@
   const $ = (id) => document.getElementById(id);
   const fmt = (s, x) => s.replace('%s', x);
 
+  let gente = null; // null = relé antiguo (sin lista)
+  let manda = 0; // índice de quien manda (👑)
   let ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
   try { const g = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g) { codigo = g.c; llave = g.k; } } catch {}
 
@@ -109,6 +121,18 @@
     $('paso').innerHTML = T().paso;
     $('codigo').textContent = codigo || '····';
     $('estado').textContent = msg || '';
+    pintaGente();
+  }
+
+  const textoUnido = () => (gente && gente[manda] && T().elige ? fmt(T().elige, gente[manda]) : T().unido);
+
+  // Quién está conectado (tv_gente): en la espera, debajo del código; en partida, en el pie.
+  function pintaGente() {
+    for (const id of ['gente', 'pieGente']) {
+      const caja = $(id); if (!caja) continue;
+      caja.textContent = '';
+      (gente || []).forEach((n, i) => { const s = document.createElement('span'); s.textContent = (i === manda ? '👑 ' : '📱 ') + n; caja.appendChild(s); });
+    }
   }
 
   function conectar() {
@@ -121,14 +145,20 @@
         codigo = m.c; llave = m.k;
         sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave }));
         if ($('juego').classList.contains('oculto')) pintaEspera(T().esperando);
+      } else if (m.t === 'tv_gente') {
+        gente = Array.isArray(m.g) ? m.g.map((x) => String(x).slice(0, 24)) : [];
+        manda = Number.isInteger(m.a) ? m.a : 0;
+        if (!gente.length) pintaEspera(T().esperando); // se fue el último: fuera del modo partida, vuelve el código
+        else if ($('juego').classList.contains('oculto')) pintaEspera(textoUnido());
+        else pintaGente();
       } else if (m.t === 'tv_movil') {
-        pintaEspera(T().unido);
+        if (gente === null) pintaEspera(T().unido); // relé antiguo
       } else if (m.t === 'tv_ver') {
-        if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera(T().unido);
+        if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera(textoUnido());
       } else if (m.t === 'tv_suelta') {
-        pintaEspera(T().esperando);
+        pintaEspera(gente && gente.length ? textoUnido() : T().esperando);
       } else if (m.t === 'tv_caducada') {
-        sessionStorage.removeItem('pgtv'); codigo = llave = null; pintaEspera(T().caducada);
+        sessionStorage.removeItem('pgtv'); codigo = llave = null; gente = []; pintaEspera(T().caducada);
       }
     };
     ws.onclose = () => {
@@ -160,6 +190,7 @@
     $('emoji').textContent = s.e || '🎲';
     $('titulo').textContent = s.ti || '';
     $('pieCodigo').textContent = fmt(T().codigo, codigo || '');
+    pintaGente();
     $('pantalla').textContent = T().pantalla;
 
     const turno = $('turno');
