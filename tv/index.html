@@ -173,9 +173,9 @@
     const op = $('opciones');
     op.innerHTML = '';
     if (Array.isArray(s.op) && s.op.length) {
-      s.op.slice(0, 6).forEach((o, i) => {
+      s.op.slice(0, 8).forEach((o, i) => {
         const d = document.createElement('div');
-        const b = document.createElement('b'); b.textContent = 'ABCDEF'[i];
+        const b = document.createElement('b'); b.textContent = 'ABCDEFGH'[i];
         d.append(b, document.createTextNode(String(o)));
         if (s.ok === i) d.classList.add('buena');
         op.append(d);
