@@ -124,7 +124,7 @@
       } else if (m.t === 'tv_movil') {
         pintaEspera(T().unido);
       } else if (m.t === 'tv_ver') {
-        pinta(m.s || {}, (m.ed || 0) / 1000);
+        if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera(T().unido);
       } else if (m.t === 'tv_suelta') {
         pintaEspera(T().esperando);
       } else if (m.t === 'tv_caducada') {
