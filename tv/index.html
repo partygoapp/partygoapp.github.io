@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PartyGo · TV</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
+<style>
+  /* 📺 Modo tele de PartyGo (4.15). Página estática: se conecta al relé y enseña en grande lo que manda el móvil.
+     Pensada para verse a 3 metros: todo en vw/vh, nada que tocar (salvo pantalla completa). */
+  :root { --acento: #7B2CBF; --fondo: #0B0B12; --texto: #FFFFFF; --suave: rgba(255,255,255,.62); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: var(--fondo); color: var(--texto); overflow: hidden;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+  body { display: flex; flex-direction: column; transition: background .6s; }
+  body.juego { background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--acento) 55%, #000) 0%, var(--fondo) 70%); }
+  .oculto { display: none !important; }
+
+  /* Pantalla del código */
+  #espera { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; padding: 4vh 4vw; }
+  #espera .logo { font-size: 6vh; font-weight: 800; letter-spacing: .02em; }
+  #espera .logo span { color: #FFC93C; }
+  #espera .paso { font-size: 3.6vh; color: var(--suave); max-width: 80vw; line-height: 1.35; }
+  #espera .paso b { color: var(--texto); }
+  #codigo { font-size: 22vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 4vw 2vh 5vw; border-radius: 3vh;
+    background: rgba(255,255,255,.08); border: .5vh solid rgba(255,255,255,.18); font-variant-numeric: tabular-nums; }
+  #estado { font-size: 2.6vh; color: var(--suave); min-height: 3vh; }
+
+  /* Pantalla de juego */
+  #juego { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 3vh 4vw; gap: 2vh; min-height: 0; }
+  #cabecera { display: flex; align-items: center; gap: 2vw; }
+  #cabecera .emoji { font-size: 7vh; }
+  #cabecera .titulo { font-size: 4.6vh; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #reloj { font-size: 7vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); }
+  #reloj.poco { color: #FF5A5F; animation: late 1s infinite; }
+  @keyframes late { 50% { transform: scale(1.08); } }
+  #centro { display: flex; gap: 3vw; min-height: 0; height: 100%; }
+  #tarjeta { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center;
+    background: rgba(255,255,255,.07); border-radius: 4vh; padding: 4vh 4vw; min-width: 0; min-height: 0; overflow: hidden; }
+  #turno { font-size: 4vh; color: #FFC93C; font-weight: 800; }
+  #texto { font-weight: 900; line-height: 1.12; width: 100%; overflow-wrap: anywhere; }
+  #sub { font-size: 3.4vh; color: var(--suave); }
+  #opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; width: 100%; }
+  #opciones div { background: rgba(0,0,0,.3); border-radius: 2vh; padding: 2vh 2vw; font-size: 3.8vh; font-weight: 700; text-align: left; }
+  #opciones div b { color: #FFC93C; margin-right: 1vw; }
+  #opciones div.buena { background: #2BB673; }
+  #marcador { width: 30vw; display: flex; flex-direction: column; gap: 1.2vh; overflow: hidden; }
+  #marcador h2 { font-size: 3.2vh; color: var(--suave); font-weight: 700; }
+  .fila { display: flex; align-items: center; gap: 1vw; background: rgba(0,0,0,.28); border-radius: 1.6vh; padding: 1.2vh 1.2vw; font-size: 3.6vh; }
+  .fila .av { font-size: 3.8vh; width: 4.5vh; text-align: center; }
+  .fila .n { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila .p { font-weight: 900; font-variant-numeric: tabular-nums; }
+  .fila.yo { outline: .4vh solid #FFC93C; }
+  #pie { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: var(--suave); }
+  #ganador { font-size: 9vh; font-weight: 900; color: #FFC93C; }
+  button#pantalla { background: none; border: .2vh solid rgba(255,255,255,.3); color: var(--suave); border-radius: 1vh; padding: .6vh 1vw; font-size: 2vh; cursor: pointer; }
+</style>
+</head>
+<body>
+<section id="espera">
+  <div class="logo">🎉 Party<span>Go</span> · 📺</div>
+  <div class="paso" id="paso"></div>
+  <div id="codigo">····</div>
+  <div id="estado"></div>
+</section>
+
+<section id="juego" class="oculto">
+  <div id="cabecera"><div class="emoji" id="emoji">🎲</div><div class="titulo" id="titulo"></div><div id="reloj" class="oculto"></div></div>
+  <div id="centro">
+    <div id="tarjeta">
+      <div id="turno" class="oculto"></div>
+      <div id="ganador" class="oculto"></div>
+      <div id="texto"></div>
+      <div id="opciones" class="oculto"></div>
+      <div id="sub" class="oculto"></div>
+    </div>
+    <div id="marcador" class="oculto"></div>
+  </div>
+  <div id="pie"><span id="pieCodigo"></span><button id="pantalla"></button></div>
+</section>
+
+<script>
+(() => {
+  // El relé de PartyGo. La página vive en GitHub Pages; solo la conexión va al relé (no se ve en la barra).
+  const RELE = new URLSearchParams(location.search).get('rele') || 'wss://partygo.olmotame.com';
+  const TEXTOS = {
+    es: { paso: 'Abre <b>PartyGo</b> en el móvil, toca <b>📺 Ver en la tele</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
+    en: { paso: 'Open <b>PartyGo</b> on your phone, tap <b>📺 Show on TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
+    fr: { paso: 'Ouvre <b>PartyGo</b> sur ton téléphone, touche <b>📺 Voir sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
+    de: { paso: 'Öffne <b>PartyGo</b> auf dem Handy, tippe auf <b>📺 Auf dem Fernseher zeigen</b> und gib diesen Code ein:', conectando: 'Verbinde…', sinRed: 'Keine Verbindung. Neuer Versuch…', esperando: 'Warte auf das Handy…', unido: 'Handy verbunden! Starte eine Partie.', turno: '%s ist dran', marcador: 'Punktestand', gana: '🏆 %s gewinnt!', pantalla: '⛶ Vollbild', codigo: 'Code %s', caducada: 'Dieser Code ist abgelaufen. Lade die Seite neu.' },
+    it: { paso: 'Apri <b>PartyGo</b> sul telefono, tocca <b>📺 Guarda in TV</b> e scrivi questo codice:', conectando: 'Connessione…', sinRed: 'Nessuna connessione. Nuovo tentativo…', esperando: 'In attesa del telefono…', unido: 'Telefono collegato! Inizia una partita.', turno: 'Tocca a %s', marcador: 'Punteggio', gana: '🏆 Vince %s!', pantalla: '⛶ Schermo intero', codigo: 'Codice %s', caducada: 'Questo codice è scaduto. Ricarica la pagina.' },
+    pt: { paso: 'Abre o <b>PartyGo</b> no telemóvel, toca em <b>📺 Ver na TV</b> e escreve este código:', conectando: 'A ligar…', sinRed: 'Sem ligação. A tentar de novo…', esperando: 'À espera do telemóvel…', unido: 'Telemóvel ligado! Começa uma partida.', turno: 'Vez de %s', marcador: 'Pontuação', gana: '🏆 %s ganha!', pantalla: '⛶ Ecrã inteiro', codigo: 'Código %s', caducada: 'Este código expirou. Recarrega a página.' },
+    'pt-BR': { paso: 'Abra o <b>PartyGo</b> no celular, toque em <b>📺 Ver na TV</b> e digite este código:', conectando: 'Conectando…', sinRed: 'Sem conexão. Tentando de novo…', esperando: 'Esperando o celular…', unido: 'Celular conectado! Comece uma partida.', turno: 'Vez de %s', marcador: 'Placar', gana: '🏆 %s ganhou!', pantalla: '⛶ Tela cheia', codigo: 'Código %s', caducada: 'Este código expirou. Recarregue a página.' },
+  };
+  const nav = (navigator.language || 'es');
+  let lang = nav.startsWith('pt') ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
+  const T = () => TEXTOS[lang] || TEXTOS.en;
+  const $ = (id) => document.getElementById(id);
+  const fmt = (s, x) => s.replace('%s', x);
+
+  let ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
+  try { const g = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g) { codigo = g.c; llave = g.k; } } catch {}
+
+  function pintaEspera(msg) {
+    document.body.classList.remove('juego');
+    $('espera').classList.remove('oculto'); $('juego').classList.add('oculto');
+    $('paso').innerHTML = T().paso;
+    $('codigo').textContent = codigo || '····';
+    $('estado').textContent = msg || '';
+  }
+
+  function conectar() {
+    $('estado').textContent = T().conectando;
+    ws = new WebSocket(RELE);
+    ws.onopen = () => { reintento = 0; ws.send(JSON.stringify(codigo && llave ? { t: 'tv_abrir', c: codigo, k: llave } : { t: 'tv_abrir' })); };
+    ws.onmessage = (ev) => {
+      let m; try { m = JSON.parse(ev.data); } catch { return; }
+      if (m.t === 'tv_codigo') {
+        codigo = m.c; llave = m.k;
+        sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave }));
+        if ($('juego').classList.contains('oculto')) pintaEspera(T().esperando);
+      } else if (m.t === 'tv_movil') {
+        pintaEspera(T().unido);
+      } else if (m.t === 'tv_ver') {
+        pinta(m.s || {}, (m.ed || 0) / 1000);
+      } else if (m.t === 'tv_suelta') {
+        pintaEspera(T().esperando);
+      } else if (m.t === 'tv_caducada') {
+        sessionStorage.removeItem('pgtv'); codigo = llave = null; pintaEspera(T().caducada);
+      }
+    };
+    ws.onclose = () => {
+      ws = null;
+      if (!$('juego').classList.contains('oculto')) { /* sigue viéndose lo último mientras vuelve */ } else pintaEspera(T().sinRed);
+      setTimeout(conectar, Math.min(15000, 1000 * 2 ** reintento++));
+    };
+  }
+
+  // Texto que llena la tarjeta sin salirse: se prueba de grande a pequeño.
+  function ajusta() {
+    const el = $('texto'), caja = $('tarjeta');
+    if (!el.textContent) return;
+    let lo = 3, hi = 22; // vh
+    for (let i = 0; i < 12; i++) {
+      const mid = (lo + hi) / 2;
+      el.style.fontSize = mid + 'vh';
+      (caja.scrollHeight <= caja.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2) ? lo = mid : hi = mid;
+    }
+    el.style.fontSize = lo + 'vh';
+  }
+
+  function pinta(s, edad = 0) {
+    if (s.lang && TEXTOS[s.lang]) lang = s.lang;
+    document.documentElement.lang = lang;
+    document.body.classList.add('juego');
+    $('espera').classList.add('oculto'); $('juego').classList.remove('oculto');
+    if (/^#[0-9a-f]{6}$/i.test(s.col || '')) document.documentElement.style.setProperty('--acento', s.col);
+    $('emoji').textContent = s.e || '🎲';
+    $('titulo').textContent = s.ti || '';
+    $('pieCodigo').textContent = fmt(T().codigo, codigo || '');
+    $('pantalla').textContent = T().pantalla;
+
+    const turno = $('turno');
+    turno.classList.toggle('oculto', !s.tu); turno.textContent = s.tu ? fmt(T().turno, s.tu) : '';
+    const gan = $('ganador');
+    gan.classList.toggle('oculto', !s.gan); gan.textContent = s.gan ? fmt(T().gana, s.gan) : '';
+    $('texto').textContent = s.tx || '';
+    const sub = $('sub');
+    sub.classList.toggle('oculto', !s.sub); sub.textContent = s.sub || '';
+
+    const op = $('opciones');
+    op.innerHTML = '';
+    if (Array.isArray(s.op) && s.op.length) {
+      s.op.slice(0, 6).forEach((o, i) => {
+        const d = document.createElement('div');
+        const b = document.createElement('b'); b.textContent = 'ABCDEF'[i];
+        d.append(b, document.createTextNode(String(o)));
+        if (s.ok === i) d.classList.add('buena');
+        op.append(d);
+      });
+    }
+    op.classList.toggle('oculto', !op.children.length);
+
+    const mk = $('marcador');
+    mk.innerHTML = '';
+    if (Array.isArray(s.mk) && s.mk.length) {
+      const h = document.createElement('h2'); h.textContent = T().marcador; mk.append(h);
+      s.mk.slice(0, 12).forEach((j) => {
+        const f = document.createElement('div'); f.className = 'fila' + (j.n && j.n === s.tu ? ' yo' : '');
+        const a = document.createElement('span'); a.className = 'av'; a.textContent = j.a || '🙂';
+        const n = document.createElement('span'); n.className = 'n'; n.textContent = j.n || '';
+        f.append(a, n);
+        if (j.p !== undefined && j.p !== null && j.p !== '') { const p = document.createElement('span'); p.className = 'p'; p.textContent = j.p; f.append(p); }
+        mk.append(f);
+      });
+    }
+    mk.classList.toggle('oculto', !mk.children.length);
+
+    // Reloj: el móvil manda los segundos que quedan (`rq`); la tele cuenta sola hasta el siguiente mensaje.
+    clearInterval(reloj);
+    const r = $('reloj');
+    if (typeof s.rq === 'number' && s.rq >= 0) {
+      finReloj = Date.now() + (s.rp ? s.rq : Math.max(0, s.rq - edad)) * 1000;
+      const tic = () => {
+        const q = Math.max(0, Math.ceil((finReloj - Date.now()) / 1000));
+        r.textContent = q >= 60 ? `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : String(q);
+        r.classList.toggle('poco', q <= 5 && !s.rp);
+        if (s.rp) clearInterval(reloj); // en pausa
+      };
+      r.classList.remove('oculto'); tic(); reloj = setInterval(tic, 250);
+    } else r.classList.add('oculto');
+
+    requestAnimationFrame(ajusta);
+  }
+
+  $('pantalla').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); };
+  addEventListener('resize', () => requestAnimationFrame(ajusta));
+  // Que la tele no se apague durante la fiesta (donde el navegador lo permita).
+  const despierta = () => navigator.wakeLock?.request('screen').catch(() => {});
+  despierta(); document.addEventListener('visibilitychange', () => { if (!document.hidden) despierta(); });
+
+  pintaEspera();
+  conectar();
+})();
+</script>
+</body>
+</html>
