@@ -33,7 +33,7 @@
   @keyframes entra { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 
   /* Pantalla de juego */
-  #juego { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: 3vh 4vw; gap: 2vh; min-height: 0; }
+  #juego { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); padding: 3vh 4vw; gap: 2vh; min-height: 0; }
   #cabecera { display: flex; align-items: center; gap: 2vw; }
   #cabecera .emoji { font-size: 7vh; }
   #cabecera .titulo { font-size: 4.6vh; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -172,6 +172,7 @@
   function ajusta() {
     const el = $('texto'), caja = $('tarjeta');
     if (!el.textContent) return;
+    el.style.overflowWrap = 'normal'; // al medir, una palabra que no cabe se sale (y se achica) en vez de partirse
     let lo = 3, hi = 22; // vh
     for (let i = 0; i < 12; i++) {
       const mid = (lo + hi) / 2;
@@ -179,6 +180,7 @@
       (caja.scrollHeight <= caja.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2) ? lo = mid : hi = mid;
     }
     el.style.fontSize = lo + 'vh';
+    if (lo < 3.05) el.style.overflowWrap = ''; // solo se parte si ni con la letra más pequeña cabe
   }
 
   function pinta(s, edad = 0) {
