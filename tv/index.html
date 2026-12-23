@@ -7,92 +7,145 @@
 <meta name="robots" content="noindex">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📺</text></svg>">
 <style>
-  /* 📺 Modo tele de PartyGo (4.15). Página estática: se conecta al relé y enseña en grande lo que manda el móvil.
-     Pensada para verse a 3 metros: todo en vw/vh, nada que tocar (salvo pantalla completa). */
-  :root { --acento: #7B2CBF; --fondo: #0B0B12; --texto: #FFFFFF; --suave: rgba(255,255,255,.62); }
+  /* 📺 Modo tele de Party&GO. Página estática: se conecta al relé y enseña en grande lo que manda el móvil.
+     Pensada para verse a 3 metros: todo en vw/vh, nada que tocar (salvo pantalla completa).
+     ⚠️ Las teles llevan navegadores de hace años (Chromium 53–79): aquí NO se usa `gap` en flex, `color-mix`, `inset`,
+     `aspect-ratio`, `?.`, `??`, flechas ni `const`. Se escribe en trabajo/tele_4_16/plantilla.html y lo monta monta.py. */
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: var(--fondo); color: var(--texto); overflow: hidden;
+  html, body { height: 100%; background: #0B0B12; color: #fff; overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
-  body { display: flex; flex-direction: column; transition: background .6s; }
-  body.juego { background: radial-gradient(120% 120% at 50% 0%, color-mix(in srgb, var(--acento) 55%, #000) 0%, var(--fondo) 70%); }
   .oculto { display: none !important; }
+  .suave { color: rgba(255,255,255,.72); }
 
   /* Pantalla del código */
-  #espera { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; padding: 4vh 4vw; }
-  #espera .logo { height: 22vh; max-width: 86vw; object-fit: contain; }
-  #espera .paso { font-size: 3.6vh; color: var(--suave); max-width: 80vw; line-height: 1.35; }
-  #espera .paso b { color: var(--texto); }
-  #codigo { font-size: 22vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 4vw 2vh 5vw; border-radius: 3vh;
-    background: rgba(255,255,255,.08); border: .5vh solid rgba(255,255,255,.18); font-variant-numeric: tabular-nums; }
-  #estado { font-size: 3.4vh; color: var(--suave); min-height: 3vh; }
-  .gente { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vh 1vw; max-width: 86vw; }
-  .gente span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: .6vh 1.6vw; font-weight: 700; animation: entra .35s ease-out; }
+  #espera { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3vh 4vw; }
+  #espera > * { margin: 1.4vh 0; }
+  #espera .logo { height: 20vh; max-width: 86vw; object-fit: contain; }
+  #paso { font-size: 3.6vh; color: rgba(255,255,255,.72); max-width: 80vw; line-height: 1.35; }
+  #paso b { color: #fff; }
+  #claves { display: flex; align-items: center; justify-content: center; }
+  #codigo { font-size: 20vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 3vw 2vh 4vw; border-radius: 3vh;
+    background: rgba(255,255,255,.08); border: .5vh solid rgba(255,255,255,.18); }
+  #cajaQr { margin-left: 3vw; text-align: center; }
+  #qr { width: 22vh; height: 22vh; border-radius: 1.6vh; background: #fff; display: block; margin: 0 auto; image-rendering: pixelated; }
+  #cajaQr p { font-size: 2.2vh; max-width: 26vh; margin: 1vh auto 0; line-height: 1.25; }
+  #estado { font-size: 3.4vh; color: rgba(255,255,255,.72); min-height: 4.4vh; }
+  .gente { display: flex; flex-wrap: wrap; justify-content: center; max-width: 86vw; }
+  .gente span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: .6vh 1.6vw; margin: .5vh .5vw; font-weight: 700; animation: entra .35s ease-out; }
   #espera .gente span { font-size: 3vh; }
-  #pie .gente { justify-content: flex-start; max-width: 60vw; gap: .6vh .6vw; }
-  #pie .gente span { font-size: 1.9vh; padding: .3vh 1vw; }
+  #pie .gente { justify-content: flex-start; max-width: 60vw; }
+  #pie .gente span { font-size: 1.9vh; padding: .3vh 1vw; margin: .2vh .3vw; }
   @keyframes entra { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 
   /* Pantalla de juego */
-  #juego { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-columns: minmax(0, 1fr); padding: 3vh 4vw; gap: 2vh; min-height: 0; }
-  #cabecera { display: flex; align-items: center; gap: 2vw; }
-  #cabecera .emoji { font-size: 7vh; }
-  #cabecera .titulo { font-size: 4.6vh; font-weight: 800; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #reloj { font-size: 7vh; font-weight: 900; font-variant-numeric: tabular-nums; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); }
-  #reloj.poco { color: #FF5A5F; animation: late 1s infinite; }
+  #juego { height: 100%; display: flex; flex-direction: column; padding: 3vh 4vw; }
+  #cabecera { display: flex; align-items: center; flex: none; }
+  #emoji { font-size: 7vh; margin-right: 1.6vw; }
+  #titulo { font-size: 4.6vh; font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #reloj { font-size: 7vh; font-weight: 900; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+  #reloj.poco { background: #D92D3A; animation: late 1s infinite; }
   @keyframes late { 50% { transform: scale(1.08); } }
-  #centro { display: flex; gap: 3vw; min-height: 0; height: 100%; }
-  #tarjeta { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center;
-    background: rgba(255,255,255,.07); border-radius: 4vh; padding: 4vh 4vw; min-width: 0; min-height: 0; overflow: hidden; }
-  #turno { font-size: 4vh; color: #FFC93C; font-weight: 800; }
-  #texto { font-weight: 900; line-height: 1.12; width: 100%; overflow-wrap: anywhere; white-space: pre-line; }
-  #sub { font-size: 3.4vh; color: var(--suave); white-space: pre-line; }
-  #opciones { display: grid; grid-template-columns: 1fr 1fr; gap: 2vh 2vw; width: 100%; }
-  #opciones div { background: rgba(0,0,0,.3); border-radius: 2vh; padding: 2vh 2vw; font-size: 3.8vh; font-weight: 700; text-align: left; }
-  #opciones div b { color: #FFC93C; margin-right: 1vw; }
-  #opciones div.buena { background: #2BB673; }
-  #marcador { width: 30vw; display: flex; flex-direction: column; gap: 1.2vh; overflow: hidden; }
-  #marcador h2 { font-size: 3.2vh; color: var(--suave); font-weight: 700; }
-  .fila { display: flex; align-items: center; gap: 1vw; background: rgba(0,0,0,.28); border-radius: 1.6vh; padding: 1.2vh 1.2vw; font-size: 3.6vh; }
-  .fila .av { font-size: 3.8vh; width: 4.5vh; text-align: center; }
-  .fila .n { flex: 1; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .fila .p { font-weight: 900; font-variant-numeric: tabular-nums; }
-  .fila.yo { outline: .4vh solid #FFC93C; }
-  #pie { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: var(--suave); }
-  #pie .marca { display: flex; align-items: center; gap: 1.5vw; }
-  #pie .marca img { height: 5vh; }
-  #ganador { font-size: 9vh; font-weight: 900; color: #FFC93C; }
-  button#pantalla { background: none; border: .2vh solid rgba(255,255,255,.3); color: var(--suave); border-radius: 1vh; padding: .6vh 1vw; font-size: 2vh; cursor: pointer; }
+  #centro { display: flex; flex: 1 1 0; min-height: 0; margin: 2vh 0; }
+  #portada { flex: none; height: 100%; max-width: 42vw; display: flex; align-items: center; margin-right: 3vw; }
+  #portada img { max-height: 100%; max-width: 100%; border-radius: 3vh; box-shadow: 0 2vh 6vh rgba(0,0,0,.45); animation: entra .5s ease-out; }
+  #tarjeta { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+    background: rgba(255,255,255,.08); border-radius: 4vh; padding: 3vh 3.4vw; min-width: 0; min-height: 0; overflow: hidden; }
+  #tarjeta > * { margin: 1.4vh 0; flex: none; }
+  #tarjeta.nueva #texto { animation: llega .35s ease-out; }
+  @keyframes llega { from { opacity: 0; transform: translateY(3vh); } to { opacity: 1; transform: none; } }
+  #turno { font-size: 4.4vh; color: #FFC93C; font-weight: 800; }
+  #texto { font-weight: 900; line-height: 1.12; width: 100%; overflow-wrap: break-word; word-wrap: break-word; white-space: pre-line; }
+  #sub { font-size: 3.4vh; color: rgba(255,255,255,.8); white-space: pre-line; max-width: 100%; }
+  #opciones { display: flex; flex-wrap: wrap; justify-content: space-between; width: 100%; font-size: 3.8vh; }
+  #opciones div { width: 49%; background: rgba(0,0,0,.34); border-radius: .5em; padding: .5em .6em; margin: .28em 0; font-weight: 700; text-align: left; display: flex; align-items: center; }
+  #opciones div b { color: #FFC93C; margin-right: .5em; }
+  #opciones div.buena { background: #17804A; }
+  #opciones div.buena b { color: #fff; }
+  #opciones.hayBuena div:not(.buena) { opacity: .5; }
+  #pasos { width: 100%; text-align: left; font-size: 3.6vh; }
+  #pasos h2 { font-size: 1em; color: #FFC93C; margin-bottom: .5em; }
+  #pasos p { display: flex; align-items: flex-start; font-weight: 700; line-height: 1.3; margin: .55em 0; }
+  #pasos p b { flex: none; width: 1.7em; height: 1.7em; line-height: 1.7em; text-align: center; border-radius: 50%; background: #FFC93C; color: #1B1500; margin-right: .7em; }
+  #marcador { flex: none; width: 29vw; margin-left: 3vw; overflow: hidden; }
+  #marcador h2 { font-size: 3.2vh; color: rgba(255,255,255,.72); font-weight: 700; margin-bottom: 1vh; }
+  .fila { position: relative; display: flex; align-items: center; background: rgba(0,0,0,.3); border-radius: .45em; padding: .3em .4em; margin-bottom: .32em; }
+  .fila .av { width: 1.5em; text-align: center; margin-right: .3em; }
+  .fila .n { flex: 1; min-width: 0; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fila .p { font-weight: 900; margin-left: .4em; font-variant-numeric: tabular-nums; }
+  .fila.yo { box-shadow: inset 0 0 0 .4vh #FFC93C; } /* por dentro: #marcador recorta lo que sale */
+  .fila.sube { animation: sube 1.2s ease-out; }
+  @keyframes sube { 30% { background: #17804A; transform: scale(1.03); } }
+  .fila .mas { position: absolute; right: .4em; top: -.1em; color: #7CF2B0; font-weight: 900; animation: vuela 1.6s ease-out forwards; }
+  @keyframes vuela { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-1.4em); } }
+  .fin #marcador { width: 42vw; }
+  .fin .fila.oro { font-size: 1.16em; background: rgba(255,201,60,.26); }
+  #pie { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: rgba(255,255,255,.72); flex: none; }
+  #pie .marca { display: flex; align-items: center; }
+  #pie .marca img { height: 5vh; margin-right: 1.4vw; }
+  #pieCodigo { margin-right: 1vw; white-space: nowrap; }
+  #ganador { font-size: 8.4vh; font-weight: 900; color: #FFC93C; line-height: 1.1; animation: gana 1.4s ease-in-out infinite; max-width: 100%; overflow-wrap: break-word; }
+  @keyframes gana { 50% { transform: scale(1.05); } }
+  #pantalla { background: none; border: .2vh solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); border-radius: 1vh; padding: .6vh 1vw; font-size: 2vh; cursor: pointer; }
+  #pantalla:focus { outline: none; border-color: #FFC93C; color: #fff; }
+  #confeti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
+  #confeti i { position: absolute; top: -4vh; width: 1.1vw; height: 2.2vh; border-radius: .3vh; animation: cae linear infinite; }
+  @keyframes cae { to { transform: translateY(110vh) rotate(900deg); } }
+
+  /* El móvil que ha leído el QR */
+  #movil { height: 100%; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+  #movil > * { margin: 9px 0; }
+  #movil img { width: 60%; max-width: 260px; }
+  #movil h1 { font-size: 26px; }
+  #movil p { font-size: 17px; line-height: 1.4; max-width: 420px; }
+  #movil .cod { font-size: 54px; font-weight: 900; letter-spacing: .12em; }
+  #movil a { color: #fff; }
+  #movil .boton { display: block; background: #FFC93C; color: #1B1500; font-weight: 800; font-size: 20px; text-decoration: none; padding: 16px 28px; border-radius: 18px; }
 </style>
 </head>
 <body>
 <section id="espera">
   <img class="logo" src="logo.webp" alt="Party&amp;GO">
-  <div class="paso" id="paso"></div>
-  <div id="codigo">····</div>
+  <div id="paso"></div>
+  <div id="claves"><div id="codigo">····</div><div id="cajaQr" class="oculto"><canvas id="qr" width="37" height="37"></canvas><p id="qrTxt" class="suave"></p></div></div>
   <div id="estado"></div>
   <div id="gente" class="gente"></div>
 </section>
 
 <section id="juego" class="oculto">
-  <div id="cabecera"><div class="emoji" id="emoji">🎲</div><div class="titulo" id="titulo"></div><div id="reloj" class="oculto"></div></div>
+  <div id="cabecera"><div id="emoji">🎲</div><div id="titulo"></div><div id="reloj" class="oculto"></div></div>
   <div id="centro">
+    <div id="portada" class="oculto"><img id="caratula" alt=""></div>
     <div id="tarjeta">
       <div id="turno" class="oculto"></div>
       <div id="ganador" class="oculto"></div>
       <div id="texto"></div>
       <div id="opciones" class="oculto"></div>
       <div id="sub" class="oculto"></div>
+      <div id="pasos" class="oculto"></div>
     </div>
     <div id="marcador" class="oculto"></div>
   </div>
   <div id="pie"><span class="marca"><img src="logo.webp" alt="Party&amp;GO"><span id="pieCodigo"></span><span id="pieGente" class="gente"></span></span><button id="pantalla"></button></div>
 </section>
 
+<section id="movil" class="oculto">
+  <img src="logo.webp" alt="Party&amp;GO">
+  <h1 id="movTit"></h1>
+  <a class="boton" id="movAbre" href="#"></a>
+  <p id="movSub" class="suave"></p>
+  <div class="cod" id="movCod"></div>
+  <p><span id="movBaja" class="suave"></span><br><a href="https://apps.apple.com/app/id6786815154" id="tiendaA">App Store</a><span id="tiendaY"> · </span><a href="https://play.google.com/store/apps/details?id=dev.tmstudio.partygo" id="tiendaG">Google Play</a></p>
+  <p><a id="movTele" href="./"></a></p>
+</section>
+<div id="confeti"></div>
+
 <script>
-(() => {
-  // El relé de PartyGo. La página vive en GitHub Pages; solo la conexión va al relé (no se ve en la barra).
-  const RELE = new URLSearchParams(location.search).get('rele') || 'wss://partygo.olmotame.com';
-  const TEXTOS = {
+(function () {
+  'use strict';
+  // El relé de Party&GO. La página vive en GitHub Pages; solo la conexión va al relé (no se ve en la barra).
+  function parametro(n) { var m = new RegExp('[?&]' + n + '=([^&]*)').exec(location.search); return m ? decodeURIComponent(m[1]) : ''; }
+  var RELE = parametro('rele') || 'wss://partygo.olmotame.com';
+  var TEXTOS = {
     es: { elige: '👑 %s elige el juego en su móvil', paso: 'Abre <b>Party&amp;GO</b> en el móvil, toca <b>📺 Ver en TV</b> y escribe este código:', conectando: 'Conectando…', sinRed: 'Sin conexión. Reintentando…', esperando: 'Esperando al móvil…', unido: '¡Móvil conectado! Empieza una partida.', turno: 'Turno de %s', marcador: 'Marcador', gana: '🏆 ¡Gana %s!', pantalla: '⛶ Pantalla completa', codigo: 'Código %s', caducada: 'Este código ha caducado. Recarga la página.' },
     en: { elige: '👑 %s is picking a game on their phone', paso: 'Open <b>Party&amp;GO</b> on your phone, tap <b>📺 On TV</b> and enter this code:', conectando: 'Connecting…', sinRed: 'No connection. Retrying…', esperando: 'Waiting for the phone…', unido: 'Phone connected! Start a game.', turno: "%s's turn", marcador: 'Scoreboard', gana: '🏆 %s wins!', pantalla: '⛶ Full screen', codigo: 'Code %s', caducada: 'This code has expired. Reload the page.' },
     fr: { elige: '👑 %s choisit le jeu sur son téléphone', paso: 'Ouvre <b>Party&amp;GO</b> sur ton téléphone, touche <b>📺 Sur la télé</b> et saisis ce code :', conectando: 'Connexion…', sinRed: 'Pas de connexion. Nouvel essai…', esperando: 'En attente du téléphone…', unido: 'Téléphone connecté ! Lance une partie.', turno: 'Au tour de %s', marcador: 'Score', gana: '🏆 %s gagne !', pantalla: '⛶ Plein écran', codigo: 'Code %s', caducada: 'Ce code a expiré. Recharge la page.' },
@@ -104,52 +157,274 @@
     pl: { elige: '👑 %s wybiera grę w telefonie', paso: 'Otwórz <b>Party&amp;GO</b> w telefonie, dotknij <b>📺 Na TV</b> i wpisz ten kod:', conectando: 'Łączenie…', sinRed: 'Brak połączenia. Ponawiam…', esperando: 'Czekam na telefon…', unido: 'Telefon połączony! Zacznij grę.', turno: 'Kolej: %s', marcador: 'Wyniki', gana: '🏆 Wygrywa: %s!', pantalla: '⛶ Pełny ekran', codigo: 'Kod %s', caducada: 'Ten kod wygasł. Odśwież stronę.' },
     ca: { elige: '👑 %s tria el joc al mòbil', paso: 'Obre <b>Party&amp;GO</b> al mòbil, toca <b>📺 A la tele</b> i escriu aquest codi:', conectando: 'Connectant…', sinRed: 'Sense connexió. Tornant-ho a provar…', esperando: 'Esperant el mòbil…', unido: 'Mòbil connectat! Comença una partida.', turno: 'Torn de %s', marcador: 'Marcador', gana: '🏆 Guanya %s!', pantalla: '⛶ Pantalla completa', codigo: 'Codi %s', caducada: 'Aquest codi ha caducat. Torna a carregar la pàgina.' },
   };
-  const nav = (navigator.language || 'es');
-  let lang = nav.startsWith('pt') ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
-  const T = () => TEXTOS[lang] || TEXTOS.en;
-  const $ = (id) => document.getElementById(id);
-  const fmt = (s, x) => s.replace('%s', x);
+  var MAS = {
+ "es": {
+  "secreto": "🤫 Es secreto: solo se ve en el móvil",
+  "escanea": "o escanea este código con el móvil",
+  "sala": "Sala %s",
+  "unete": "Se entra desde la app: «Unirse a una sala»",
+  "fin": "¡Fin de la partida!",
+  "ganan": "🏆 ¡Ganan %s!",
+  "pasos": "Cómo se juega",
+  "abre": "Abrir Party&GO",
+  "mov": "Conectar con la tele",
+  "movsub": "Si no se abre sola: entra en Party&GO, toca «📺 Ver en TV» y escribe",
+  "baja": "¿No tienes la app?",
+  "esTele": "Esto es la tele"
+ },
+ "en": {
+  "secreto": "🤫 It’s a secret: only on the phone",
+  "escanea": "or scan this code with your phone",
+  "sala": "Room %s",
+  "unete": "Get in from the app: “Join a room”",
+  "fin": "Game over!",
+  "ganan": "🏆 %s win!",
+  "pasos": "How to play",
+  "abre": "Open Party&GO",
+  "mov": "Connect to the TV",
+  "movsub": "If it doesn’t open by itself: go to Party&GO, tap “📺 On TV” and enter",
+  "baja": "Don’t have the app?",
+  "esTele": "This is the TV"
+ },
+ "fr": {
+  "secreto": "🤫 C’est secret : seulement sur le téléphone",
+  "escanea": "ou scanne ce code avec ton téléphone",
+  "sala": "Salle %s",
+  "unete": "On entre depuis l’appli : « Rejoindre une salle »",
+  "fin": "Partie terminée !",
+  "ganan": "🏆 %s gagnent !",
+  "pasos": "Comment jouer",
+  "abre": "Ouvrir Party&GO",
+  "mov": "Se connecter à la télé",
+  "movsub": "Si rien ne s’ouvre : va dans Party&GO, touche « 📺 Sur la télé » et saisis",
+  "baja": "Tu n’as pas l’appli ?",
+  "esTele": "Ceci est la télé"
+ },
+ "de": {
+  "secreto": "🤫 Geheim: nur auf dem Handy zu sehen",
+  "escanea": "oder scanne diesen Code mit dem Handy",
+  "sala": "Raum %s",
+  "unete": "Rein geht’s über die App: „Raum beitreten“",
+  "fin": "Spiel vorbei!",
+  "ganan": "🏆 %s gewinnen!",
+  "pasos": "So wird gespielt",
+  "abre": "Party&GO öffnen",
+  "mov": "Mit dem Fernseher verbinden",
+  "movsub": "Falls sich nichts öffnet: Geh in Party&GO, tippe auf „📺 Im Fernsehen“ und gib ein",
+  "baja": "Noch keine App?",
+  "esTele": "Das ist der Fernseher"
+ },
+ "it": {
+  "secreto": "🤫 È un segreto: si vede solo sul telefono",
+  "escanea": "oppure inquadra questo codice col telefono",
+  "sala": "Stanza %s",
+  "unete": "Si entra dall’app: «Unisciti a una stanza»",
+  "fin": "Partita finita!",
+  "ganan": "🏆 Vincono %s!",
+  "pasos": "Come si gioca",
+  "abre": "Apri Party&GO",
+  "mov": "Collegati alla TV",
+  "movsub": "Se non si apre da sola: entra in Party&GO, tocca «📺 In TV» e scrivi",
+  "baja": "Non hai l’app?",
+  "esTele": "Questa è la TV"
+ },
+ "pt": {
+  "secreto": "🤫 É segredo: só se vê no telemóvel",
+  "escanea": "ou lê este código com o telemóvel",
+  "sala": "Sala %s",
+  "unete": "Entra-se pela app: «Entrar numa sala»",
+  "fin": "Fim da partida!",
+  "ganan": "🏆 Ganham %s!",
+  "pasos": "Como se joga",
+  "abre": "Abrir Party&GO",
+  "mov": "Ligar à televisão",
+  "movsub": "Se não abrir sozinha: entra na Party&GO, toca em «📺 Ver na TV» e escreve",
+  "baja": "Não tens a app?",
+  "esTele": "Isto é a televisão"
+ },
+ "pt-BR": {
+  "secreto": "🤫 É segredo: só aparece no celular",
+  "escanea": "ou leia este código com o celular",
+  "sala": "Sala %s",
+  "unete": "Entre pelo app: “Entrar em uma sala”",
+  "fin": "Fim de jogo!",
+  "ganan": "🏆 %s ganharam!",
+  "pasos": "Como se joga",
+  "abre": "Abrir o Party&GO",
+  "mov": "Conectar à TV",
+  "movsub": "Se não abrir sozinho: entre no Party&GO, toque em “📺 Ver na TV” e digite",
+  "baja": "Não tem o app?",
+  "esTele": "Esta é a TV"
+ },
+ "nl": {
+  "secreto": "🤫 Geheim: alleen op de telefoon te zien",
+  "escanea": "of scan deze code met je telefoon",
+  "sala": "Kamer %s",
+  "unete": "Meedoen kan via de app: ‘Deelnemen aan een kamer’",
+  "fin": "Spel afgelopen!",
+  "ganan": "🏆 %s winnen!",
+  "pasos": "Zo speel je het",
+  "abre": "Party&GO openen",
+  "mov": "Verbinden met de tv",
+  "movsub": "Opent er niets? Ga naar Party&GO, tik op ‘📺 Op tv’ en typ",
+  "baja": "Heb je de app nog niet?",
+  "esTele": "Dit is de tv"
+ },
+ "pl": {
+  "secreto": "🤫 To tajemnica: widać tylko w telefonie",
+  "escanea": "albo zeskanuj ten kod telefonem",
+  "sala": "Pokój %s",
+  "unete": "Dołącza się w aplikacji: „Dołącz do pokoju”",
+  "fin": "Koniec gry!",
+  "ganan": "🏆 Wygrywają: %s!",
+  "pasos": "Jak się gra",
+  "abre": "Otwórz Party&GO",
+  "mov": "Połącz z telewizorem",
+  "movsub": "Jeśli nic się nie otworzy: wejdź do Party&GO, dotknij „📺 Na TV” i wpisz",
+  "baja": "Nie masz aplikacji?",
+  "esTele": "To jest telewizor"
+ },
+ "ca": {
+  "secreto": "🤫 És secret: només es veu al mòbil",
+  "escanea": "o escaneja aquest codi amb el mòbil",
+  "sala": "Sala %s",
+  "unete": "S’hi entra des de l’app: «Unir-se a una sala»",
+  "fin": "Fi de la partida!",
+  "ganan": "🏆 Guanyen %s!",
+  "pasos": "Com s’hi juga",
+  "abre": "Obre Party&GO",
+  "mov": "Connecta amb la tele",
+  "movsub": "Si no s’obre sola: entra a Party&GO, toca «📺 A la tele» i escriu",
+  "baja": "No tens l’app?",
+  "esTele": "Això és la tele"
+ }
+};
+  Object.keys(MAS).forEach(function (l) { Object.keys(MAS[l]).forEach(function (k) { TEXTOS[l][k] = MAS[l][k]; }); });
 
-  let gente = null; // null = relé antiguo (sin lista)
-  let manda = 0; // índice de quien manda (👑)
-  let ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
-  try { const g = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g) { codigo = g.c; llave = g.k; } } catch {}
+  var nav = navigator.language || 'es';
+  var lang = nav.indexOf('pt') === 0 ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
+  function T() { return TEXTOS[lang] || TEXTOS.en; }
+  function $(id) { return document.getElementById(id); }
+  function fmt(s, x) { return s.replace('%s', x); }
+  function ver(el, si) { el.classList[si ? 'remove' : 'add']('oculto'); }
+  function vacia(el) { while (el.firstChild) el.removeChild(el.firstChild); }
+  function pon(padre, tipo, clase, texto) { var e = document.createElement(tipo); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; padre.appendChild(e); return e; }
+
+  // ---------- El móvil que ha leído el QR (…/tv/?c=ABCD) ----------
+  var cod = parametro('c').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (cod.length === 4) {
+    ver($('espera'), false); ver($('movil'), true);
+    document.documentElement.lang = lang;
+    $('movTit').textContent = '📺 ' + T().mov; $('movAbre').textContent = T().abre; $('movAbre').href = 'partygo://tele/' + cod;
+    $('movSub').textContent = T().movsub; $('movCod').textContent = cod; $('movBaja').textContent = T().baja; $('movTele').textContent = T().esTele;
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { ver($('tiendaG'), false); } else if (/Android/.test(navigator.userAgent)) { ver($('tiendaA'), false); }
+    ver($('tiendaY'), !/iPhone|iPad|Macintosh|Android/.test(navigator.userAgent));
+    return;
+  }
+
+  // ---------- QR (versión 3, corrección M: hasta 42 letras) ----------
+  function qr(txt) {
+    var N = 29, DAT = 44, EC = 26, i, j, k, m = [], fijo = [], exp = [], log = [], x = 1;
+    for (i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 285; }
+    function por(a, b) { return a && b ? exp[(log[a] + log[b]) % 255] : 0; }
+    var bits = '0100' + ('0000000' + txt.length.toString(2)).slice(-8);
+    for (i = 0; i < txt.length; i++) bits += ('0000000' + txt.charCodeAt(i).toString(2)).slice(-8);
+    bits += '0000'; while (bits.length % 8) bits += '0';
+    var d = []; for (i = 0; i < bits.length; i += 8) d.push(parseInt(bits.substr(i, 8), 2));
+    for (i = 0; d.length < DAT; i++) d.push(i % 2 ? 17 : 236);
+    var g = [1]; for (i = 0; i < EC; i++) { var h = []; for (j = 0; j <= g.length; j++) h[j] = (j < g.length ? por(g[j], exp[i]) : 0) ^ (j ? g[j - 1] : 0); g = h; } // g[k] = coef. de x^k
+    var r = []; for (i = 0; i < EC; i++) r.push(0);
+    for (i = 0; i < DAT; i++) { var f = d[i] ^ r.shift(); r.push(0); for (j = 0; j < EC; j++) r[j] ^= por(g[EC - 1 - j], f); }
+    var todo = d.concat(r), flujo = ''; for (i = 0; i < todo.length; i++) flujo += ('0000000' + todo[i].toString(2)).slice(-8);
+    flujo += '0000000';
+    for (i = 0; i < N; i++) { m.push([]); fijo.push([]); for (j = 0; j < N; j++) { m[i].push(0); fijo[i].push(0); } }
+    function p(f, c, v) { if (f >= 0 && c >= 0 && f < N && c < N) { m[f][c] = v ? 1 : 0; fijo[f][c] = 1; } }
+    [[0, 0], [0, N - 7], [N - 7, 0]].forEach(function (o) {
+      for (i = -1; i < 8; i++) for (j = -1; j < 8; j++) { var a = Math.max(Math.abs(i - 3), Math.abs(j - 3)); p(o[0] + i, o[1] + j, a !== 2 && a !== 4); }
+    });
+    for (i = -2; i < 3; i++) for (j = -2; j < 3; j++) p(22 + i, 22 + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
+    for (i = 8; i < N - 8; i++) { p(6, i, i % 2 === 0); p(i, 6, i % 2 === 0); }
+    function formato(mas) {
+      var dat = mas, res = dat; for (i = 0; i < 10; i++) res = (res << 1) ^ ((res >> 9) * 1335); // M = 00
+      var b = ((dat << 10) | res) ^ 21522;
+      function bit(n) { return (b >> n) & 1; }
+      for (i = 0; i < 6; i++) p(i, 8, bit(i));
+      p(7, 8, bit(6)); p(8, 8, bit(7)); p(8, 7, bit(8));
+      for (i = 9; i < 15; i++) p(8, 14 - i, bit(i));
+      for (i = 0; i < 8; i++) p(8, N - 1 - i, bit(i));
+      for (i = 8; i < 15; i++) p(N - 15 + i, 8, bit(i));
+      p(N - 8, 8, 1);
+    }
+    formato(0);
+    k = 0;
+    for (var c = N - 1; c > 0; c -= 2) {
+      if (c === 6) c = 5;
+      for (i = 0; i < N; i++) for (j = 0; j < 2; j++) {
+        var arriba = ((c + 1) & 2) === 0, fi = arriba ? N - 1 - i : i, co = c - j;
+        if (!fijo[fi][co]) { m[fi][co] = flujo.charAt(k) === '1' ? 1 : 0; k++; }
+      }
+    }
+    var REGLA = [function (a, b) { return (a + b) % 2; }, function (a) { return a % 2; }, function (a, b) { return b % 3; }, function (a, b) { return (a + b) % 3; }];
+    var mejor = 0, menos = 1e9;
+    function mezcla(n) { for (i = 0; i < N; i++) for (j = 0; j < N; j++) if (!fijo[i][j] && REGLA[n](i, j) === 0) m[i][j] ^= 1; }
+    for (var n = 0; n < 4; n++) {
+      mezcla(n); formato(n); var pena = 0;
+      for (i = 0; i < N - 1; i++) for (j = 0; j < N - 1; j++) if (m[i][j] === m[i][j + 1] && m[i][j] === m[i + 1][j] && m[i][j] === m[i + 1][j + 1]) pena++;
+      if (pena < menos) { menos = pena; mejor = n; }
+      mezcla(n);
+    }
+    mezcla(mejor); formato(mejor);
+    return m;
+  }
+  function pintaQr() {
+    if (!codigo) { ver($('cajaQr'), false); return; }
+    var m = qr('https://partygoapp.github.io/tv/?c=' + codigo), z = 8, N = m.length + 8, cv = $('qr'), x = cv.getContext('2d');
+    cv.width = cv.height = N * z; x.fillStyle = '#fff'; x.fillRect(0, 0, N * z, N * z); x.fillStyle = '#000';
+    for (var i = 0; i < m.length; i++) for (var j = 0; j < m.length; j++) if (m[i][j]) x.fillRect((j + 4) * z, (i + 4) * z, z, z);
+    $('qrTxt').textContent = T().escanea;
+    ver($('cajaQr'), true);
+  }
+
+  // ---------- Conexión ----------
+  var gente = null; // null = relé antiguo (sin lista)
+  var manda = 0; // índice de quien manda (👑)
+  var ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
+  try { var g0 = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g0) { codigo = g0.c; llave = g0.k; } } catch (e) {}
 
   function pintaEspera(msg) {
-    document.body.classList.remove('juego');
-    $('espera').classList.remove('oculto'); $('juego').classList.add('oculto');
+    ver($('espera'), true); ver($('juego'), false); document.body.style.background = '';
+    confeti(false); antes = null; clearInterval(reloj);
     $('paso').innerHTML = T().paso;
     $('codigo').textContent = codigo || '····';
     $('estado').textContent = msg || '';
-    pintaGente();
+    pintaQr(); pintaGente();
   }
-
-  const textoUnido = () => (gente && gente[manda] && T().elige ? fmt(T().elige, gente[manda]) : T().unido);
+  function enJuego() { return !$('juego').classList.contains('oculto'); }
+  function textoUnido() { return gente && gente[manda] && T().elige ? fmt(T().elige, gente[manda]) : T().unido; }
 
   // Quién está conectado (tv_gente): en la espera, debajo del código; en partida, en el pie.
   function pintaGente() {
-    for (const id of ['gente', 'pieGente']) {
-      const caja = $(id); if (!caja) continue;
-      caja.textContent = '';
-      (gente || []).forEach((n, i) => { const s = document.createElement('span'); s.textContent = (i === manda ? '👑 ' : '📱 ') + n; caja.appendChild(s); });
-    }
+    ['gente', 'pieGente'].forEach(function (id) {
+      var caja = $(id); vacia(caja);
+      (gente || []).forEach(function (n, i) { pon(caja, 'span', '', (i === manda ? '👑 ' : '📱 ') + n); });
+    });
   }
 
   function conectar() {
     $('estado').textContent = T().conectando;
     ws = new WebSocket(RELE);
-    ws.onopen = () => { reintento = 0; ws.send(JSON.stringify(codigo && llave ? { t: 'tv_abrir', c: codigo, k: llave } : { t: 'tv_abrir' })); };
-    ws.onmessage = (ev) => {
-      let m; try { m = JSON.parse(ev.data); } catch { return; }
+    ws.onopen = function () { reintento = 0; ws.send(JSON.stringify(codigo && llave ? { t: 'tv_abrir', c: codigo, k: llave } : { t: 'tv_abrir' })); };
+    ws.onmessage = function (ev) {
+      var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
       if (m.t === 'tv_codigo') {
         codigo = m.c; llave = m.k;
-        sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave }));
-        if ($('juego').classList.contains('oculto')) pintaEspera(T().esperando);
+        try { sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave })); } catch (e) {}
+        if (!enJuego()) pintaEspera(T().esperando);
       } else if (m.t === 'tv_gente') {
-        gente = Array.isArray(m.g) ? m.g.map((x) => String(x).slice(0, 24)) : [];
-        manda = Number.isInteger(m.a) ? m.a : 0;
+        gente = Array.isArray(m.g) ? m.g.map(function (x) { return String(x).slice(0, 24); }) : [];
+        manda = typeof m.a === 'number' ? m.a : 0;
         if (!gente.length) pintaEspera(T().esperando); // se fue el último: fuera del modo partida, vuelve el código
-        else if ($('juego').classList.contains('oculto')) pintaEspera(textoUnido());
+        else if (!enJuego()) pintaEspera(textoUnido());
         else pintaGente();
       } else if (m.t === 'tv_movil') {
         if (gente === null) pintaEspera(T().unido); // relé antiguo
@@ -158,101 +433,154 @@
       } else if (m.t === 'tv_suelta') {
         pintaEspera(gente && gente.length ? textoUnido() : T().esperando);
       } else if (m.t === 'tv_caducada') {
-        sessionStorage.removeItem('pgtv'); codigo = llave = null; gente = []; pintaEspera(T().caducada);
+        try { sessionStorage.removeItem('pgtv'); } catch (e) {}
+        codigo = llave = null; gente = []; pintaEspera(T().caducada);
       }
     };
-    ws.onclose = () => {
+    ws.onclose = function () {
       ws = null;
-      if (!$('juego').classList.contains('oculto')) { /* sigue viéndose lo último mientras vuelve */ } else pintaEspera(T().sinRed);
-      setTimeout(conectar, Math.min(15000, 1000 * 2 ** reintento++));
+      if (!enJuego()) pintaEspera(T().sinRed); // en partida sigue viéndose lo último mientras vuelve
+      setTimeout(conectar, Math.min(15000, 1000 * Math.pow(2, reintento++)));
     };
   }
 
-  // Texto que llena la tarjeta sin salirse: se prueba de grande a pequeño.
+  // ---------- Partida ----------
+  // La letra que llena la tarjeta sin salirse: las opciones y los pasos, lo más grandes que quepan dejando el texto legible (≥ 4,6 vh);
+  // lo que sobre, para el texto.
   function ajusta() {
-    const el = $('texto'), caja = $('tarjeta');
-    if (!el.textContent) return;
-    el.style.overflowWrap = 'normal'; // al medir, una palabra que no cabe se sale (y se achica) en vez de partirse
-    let lo = 3, hi = 22; // vh
-    for (let i = 0; i < 12; i++) {
-      const mid = (lo + hi) / 2;
-      el.style.fontSize = mid + 'vh';
-      (caja.scrollHeight <= caja.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2) ? lo = mid : hi = mid;
+    var el = $('texto'), caja = $('tarjeta'), op = $('opciones'), pa = $('pasos'), ga = $('ganador'), n = op.children.length;
+    var hay = el.textContent.length > 0, extra = n || pa.firstChild, i;
+    ver(el, hay); ga.style.fontSize = '';
+    el.style.overflowWrap = el.style.wordWrap = 'normal'; // al medir, una palabra que no cabe se sale (y se achica) en vez de partirse
+    function cabe() { return caja.scrollHeight <= caja.clientHeight + 2 && el.scrollWidth <= el.clientWidth + 2; }
+    function mide(minimo) {
+      el.style.fontSize = minimo + 'vh'; if (!cabe()) return false;
+      var lo = minimo, hi = Math.max(minimo, tope), k, mid;
+      for (k = 0; k < 9; k++) { mid = (lo + hi) / 2; el.style.fontSize = mid + 'vh'; if (cabe()) lo = mid; else hi = mid; }
+      el.style.fontSize = lo + 'vh'; return true;
     }
-    el.style.fontSize = lo + 'vh';
-    if (lo < 3.05) el.style.overflowWrap = ''; // solo se parte si ni con la letra más pequeña cabe
+    if (extra) {
+      for (i = n ? (n <= 2 ? 6.6 : n <= 4 ? 5 : 4) : 4.4; i >= 2; i -= 0.4) { op.style.fontSize = pa.style.fontSize = i + 'vh'; if (mide(hay ? (i > 3 ? 4.6 : 3.4) : 3)) return; }
+    } else if (mide(3)) return;
+    el.style.overflowWrap = el.style.wordWrap = ''; // ni con la letra más pequeña: ahora sí, que se parta
+    for (i = 7; i >= 3 && !cabe(); i -= 0.6) ga.style.fontSize = i + 'vh';
+  }
+  var tope = 22, antes = null, puntos = {}, juegoVisto = '';
+
+  // Las carátulas: c/<idioma>/<juego>.webp (nl y pl usan las inglesas; catalán, las españolas). Si falta una, no sale nada.
+  var ARTE = { es: 'es', ca: 'es', fr: 'fr', de: 'de', it: 'it', pt: 'pt', 'pt-BR': 'pt' };
+  var img = $('caratula'), sinCaratula = {};
+  img.onerror = function () { sinCaratula[img.getAttribute('src')] = 1; ver($('portada'), false); requestAnimationFrame(ajusta); };
+  img.onload = function () { requestAnimationFrame(ajusta); };
+  function portada(j, si) {
+    var src = 'c/' + (ARTE[lang] || 'en') + '/' + j + '.webp';
+    if (!si || !/^[a-z0-9_]+$/.test(j || '') || sinCaratula[src]) { ver($('portada'), false); return; }
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    ver($('portada'), true);
   }
 
-  function pinta(s, edad = 0) {
+  function confeti(si) {
+    var c = $('confeti');
+    if (!si) { vacia(c); return; }
+    if (c.firstChild) return;
+    var col = ['#FF5A5F', '#FFC93C', '#2BB673', '#00B4D8', '#B388FF', '#FF9F43'];
+    for (var i = 0; i < 44; i++) {
+      var p = pon(c, 'i'); p.style.left = Math.random() * 100 + '%'; p.style.background = col[i % 6];
+      p.style.animationDuration = 3 + Math.random() * 3 + 's'; p.style.animationDelay = -Math.random() * 6 + 's';
+    }
+  }
+
+  function fondo(hex) {
+    var m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i.exec(hex || '') || [0, '7B', '2C', 'BF'];
+    function o(x) { return Math.round(parseInt(x, 16) * 0.55); }
+    document.body.style.background = 'radial-gradient(120% 120% at 50% 0%, rgb(' + o(m[1]) + ',' + o(m[2]) + ',' + o(m[3]) + ') 0%, #0B0B12 70%)';
+  }
+
+  function pinta(s, edad) {
+    edad = edad || 0;
     if (s.lang && TEXTOS[s.lang]) lang = s.lang;
     document.documentElement.lang = lang;
-    document.body.classList.add('juego');
-    $('espera').classList.add('oculto'); $('juego').classList.remove('oculto');
-    if (/^#[0-9a-f]{6}$/i.test(s.col || '')) document.documentElement.style.setProperty('--acento', s.col);
+    ver($('espera'), false); ver($('juego'), true);
+    fondo(s.col);
+    if (juegoVisto !== s.j) { puntos = {}; juegoVisto = s.j; }
     $('emoji').textContent = s.e || '🎲';
     $('titulo').textContent = s.ti || '';
     $('pieCodigo').textContent = fmt(T().codigo, codigo || '');
     pintaGente();
     $('pantalla').textContent = T().pantalla;
 
-    const turno = $('turno');
-    turno.classList.toggle('oculto', !s.tu); turno.textContent = s.tu ? fmt(T().turno, s.tu) : '';
-    const gan = $('ganador');
-    gan.classList.toggle('oculto', !s.gan); gan.textContent = s.gan ? fmt(T().gana, s.gan) : '';
-    $('texto').textContent = s.tx || '';
-    const sub = $('sub');
-    sub.classList.toggle('oculto', !s.sub); sub.textContent = s.sub || '';
+    var preparando = /^⚙️/.test(s.tx || '') || (s.pasos && s.pasos.length), hayOp = Array.isArray(s.op) && s.op.length > 0;
+    // Un juego con secretos y nada destapado todavía: antes salía la tarjeta vacía.
+    var secreto = !s.tx && !hayOp && !s.gan && !s.fin && !s.sala && !s.sub;
+    var texto = s.tx || (secreto ? T().secreto : s.sala ? fmt(T().sala, s.sala) : s.fin && !s.gan ? T().fin : '');
+    tope = secreto || preparando || s.fin ? 7 : 22;
+    $('juego').className = s.fin ? 'fin' : '';
+    portada(s.j, preparando || secreto || !!s.sala);
 
-    const op = $('opciones');
-    op.innerHTML = '';
-    if (Array.isArray(s.op) && s.op.length) {
-      s.op.slice(0, 8).forEach((o, i) => {
-        const d = document.createElement('div');
-        const b = document.createElement('b'); b.textContent = 'ABCDEFGH'[i];
-        d.append(b, document.createTextNode(String(o)));
-        if (s.ok === i) d.classList.add('buena');
-        op.append(d);
+    var turno = $('turno'), gan = $('ganador'), sub = $('sub');
+    ver(turno, !!s.tu); turno.textContent = s.tu ? fmt(T().turno, s.tu) : '';
+    ver(gan, !!s.gan); gan.textContent = s.gan ? fmt(s.gv ? T().ganan : T().gana, s.gan) : '';
+    $('texto').textContent = texto;
+    var subTxt = s.sub || (s.sala && !s.tx ? T().unete : '');
+    ver(sub, !!subTxt); sub.textContent = subTxt;
+    var clave = s.j + '|' + texto + '|' + (s.gan || '');
+    if (clave !== antes) { var tj = $('tarjeta'); tj.className = ''; void tj.offsetWidth; tj.className = 'nueva'; antes = clave; }
+
+    var op = $('opciones'); vacia(op);
+    if (hayOp) s.op.slice(0, 8).forEach(function (o, i) {
+      var d = pon(op, 'div', s.ok === i ? 'buena' : ''); pon(d, 'b', '', 'ABCDEFGH'.charAt(i)); pon(d, 'span', '', String(o));
+    });
+    op.className = hayOp ? (typeof s.ok === 'number' ? 'hayBuena' : '') : 'oculto';
+
+    var pa = $('pasos'); vacia(pa);
+    if (s.pasos && s.pasos.length) {
+      pon(pa, 'h2', '', T().pasos);
+      s.pasos.slice(0, 5).forEach(function (t, i) { var p = pon(pa, 'p'); pon(p, 'b', '', String(i + 1)); pon(p, 'span', '', String(t)); });
+    }
+    ver(pa, !!pa.firstChild);
+
+    var mk = $('marcador'), nuevos = {}; vacia(mk);
+    var filas = Array.isArray(s.mk) ? s.mk.slice(0, 12) : [], conPuntos = filas.some(function (j) { return j.p !== undefined && j.p !== null && j.p !== ''; });
+    if (filas.length) {
+      if (!s.fin && conPuntos) pon(mk, 'h2', '', T().marcador);
+      // 12 personas también caben: la letra encoge con la gente.
+      mk.style.fontSize = Math.min(3.8, (s.fin || !conPuntos ? 70 : 64) / filas.length / 2.15) + 'vh';
+      filas.forEach(function (j) {
+        var f = pon(mk, 'div', 'fila' + (j.n && j.n === s.tu ? ' yo' : '') + (s.fin && j.q === 1 ? ' oro' : ''));
+        pon(f, 'span', 'av', s.fin && j.q >= 1 && j.q <= 3 ? '🥇🥈🥉'.substr((j.q - 1) * 2, 2) : j.a || '🙂'); pon(f, 'span', 'n', j.n || '');
+        if (j.p !== undefined && j.p !== null && j.p !== '') {
+          pon(f, 'span', 'p', String(j.p));
+          var v = /^-?\d+$/.test(String(j.p)) ? parseInt(j.p, 10) : null, viejo = puntos[j.n];
+          if (v !== null) { nuevos[j.n] = v; if (!s.fin && typeof viejo === 'number' && v > viejo) { f.className += ' sube'; pon(f, 'span', 'mas', '+' + (v - viejo)); } }
+        }
       });
     }
-    op.classList.toggle('oculto', !op.children.length);
-
-    const mk = $('marcador');
-    mk.innerHTML = '';
-    if (Array.isArray(s.mk) && s.mk.length) {
-      const h = document.createElement('h2'); h.textContent = T().marcador; mk.append(h);
-      s.mk.slice(0, 12).forEach((j) => {
-        const f = document.createElement('div'); f.className = 'fila' + (j.n && j.n === s.tu ? ' yo' : '');
-        const a = document.createElement('span'); a.className = 'av'; a.textContent = j.a || '🙂';
-        const n = document.createElement('span'); n.className = 'n'; n.textContent = j.n || '';
-        f.append(a, n);
-        if (j.p !== undefined && j.p !== null && j.p !== '') { const p = document.createElement('span'); p.className = 'p'; p.textContent = j.p; f.append(p); }
-        mk.append(f);
-      });
-    }
-    mk.classList.toggle('oculto', !mk.children.length);
+    puntos = nuevos;
+    ver(mk, filas.length > 0);
+    confeti(!!(s.gan || s.fin));
 
     // Reloj: el móvil manda los segundos que quedan (`rq`); la tele cuenta sola hasta el siguiente mensaje.
     clearInterval(reloj);
-    const r = $('reloj');
+    var r = $('reloj');
     if (typeof s.rq === 'number' && s.rq >= 0) {
       finReloj = Date.now() + (s.rp ? s.rq : Math.max(0, s.rq - edad)) * 1000;
-      const tic = () => {
-        const q = Math.max(0, Math.ceil((finReloj - Date.now()) / 1000));
-        r.textContent = q >= 60 ? `${Math.floor(q / 60)}:${String(q % 60).padStart(2, '0')}` : String(q);
-        r.classList.toggle('poco', q <= 5 && !s.rp);
+      var tic = function () {
+        var q = Math.max(0, Math.ceil((finReloj - Date.now()) / 1000)), seg = q % 60;
+        r.textContent = q >= 60 ? Math.floor(q / 60) + ':' + (seg < 10 ? '0' : '') + seg : String(q);
+        r.className = q <= 5 && !s.rp ? 'poco' : '';
         if (s.rp) clearInterval(reloj); // en pausa
       };
-      r.classList.remove('oculto'); tic(); reloj = setInterval(tic, 250);
-    } else r.classList.add('oculto');
+      tic(); reloj = setInterval(tic, 250);
+    } else r.className = 'oculto';
 
     requestAnimationFrame(ajusta);
   }
 
-  $('pantalla').onclick = () => { document.documentElement.requestFullscreen?.().catch(() => {}); };
-  addEventListener('resize', () => requestAnimationFrame(ajusta));
+  $('pantalla').onclick = function () { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { var p = f.call(d); if (p && p['catch']) p['catch'](function () {}); } };
+  addEventListener('resize', function () { if (enJuego()) requestAnimationFrame(ajusta); });
   // Que la tele no se apague durante la fiesta (donde el navegador lo permita).
-  const despierta = () => navigator.wakeLock?.request('screen').catch(() => {});
-  despierta(); document.addEventListener('visibilitychange', () => { if (!document.hidden) despierta(); });
+  function despierta() { if (navigator.wakeLock) navigator.wakeLock.request('screen')['catch'](function () {}); }
+  despierta(); document.addEventListener('visibilitychange', function () { if (!document.hidden) despierta(); });
 
   pintaEspera();
   conectar();
