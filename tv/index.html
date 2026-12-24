@@ -497,13 +497,15 @@
   }
   var tope = 22, antes = null, puntos = {}, juegoVisto = '';
 
-  // Las carátulas: c/<idioma>/<juego>.webp (nl y pl usan las inglesas; catalán, las españolas). Si falta una, no sale nada.
-  var ARTE = { es: 'es', ca: 'es', fr: 'fr', de: 'de', it: 'it', pt: 'pt', 'pt-BR': 'pt' };
+  // Las carátulas: c/<idioma>/<juego>.webp, una carpeta por idioma (trabajo/caratulas_4_18/tele.py). Brasil usa las de Portugal
+  // menos las dos que cambian de título. Un idioma sin carpeta, las inglesas; si falta una, no sale nada.
+  var ARTE = { es: 1, en: 1, fr: 1, de: 1, it: 1, pt: 1, nl: 1, pl: 1, ca: 1, nb: 1, tr: 1 }, ARTE_BR = { voted_out: 1, mishmash: 1 };
+  function arte(j) { return lang === 'pt-BR' ? (ARTE_BR[j] ? 'pt-BR' : 'pt') : ARTE[lang] ? lang : 'en'; }
   var img = $('caratula'), sinCaratula = {};
   img.onerror = function () { sinCaratula[img.getAttribute('src')] = 1; ver($('portada'), false); requestAnimationFrame(ajusta); };
   img.onload = function () { requestAnimationFrame(ajusta); };
   function portada(j, si) {
-    var src = 'c/' + (ARTE[lang] || 'en') + '/' + j + '.webp';
+    var src = 'c/' + arte(j) + '/' + j + '.webp';
     if (!si || !/^[a-z0-9_]+$/.test(j || '') || sinCaratula[src]) { ver($('portada'), false); return; }
     if (img.getAttribute('src') !== src) img.setAttribute('src', src);
     ver($('portada'), true);
