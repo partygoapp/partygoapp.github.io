@@ -156,6 +156,8 @@
     nl: { elige: '👑 %s kiest een spel op de telefoon', paso: 'Open <b>Party&amp;GO</b> op je telefoon, tik op <b>📺 Op tv</b> en voer deze code in:', conectando: 'Verbinden…', sinRed: 'Geen verbinding. Opnieuw proberen…', esperando: 'Wachten op een telefoon…', unido: 'Telefoon verbonden! Start een spel.', turno: '%s is aan de beurt', marcador: 'Scorebord', gana: '🏆 %s wint!', pantalla: '⛶ Volledig scherm', codigo: 'Code %s', caducada: 'Deze code is verlopen. Herlaad de pagina.' },
     pl: { elige: '👑 %s wybiera grę w telefonie', paso: 'Otwórz <b>Party&amp;GO</b> w telefonie, dotknij <b>📺 Na TV</b> i wpisz ten kod:', conectando: 'Łączenie…', sinRed: 'Brak połączenia. Ponawiam…', esperando: 'Czekam na telefon…', unido: 'Telefon połączony! Zacznij grę.', turno: 'Kolej: %s', marcador: 'Wyniki', gana: '🏆 Wygrywa: %s!', pantalla: '⛶ Pełny ekran', codigo: 'Kod %s', caducada: 'Ten kod wygasł. Odśwież stronę.' },
     ca: { elige: '👑 %s tria el joc al mòbil', paso: 'Obre <b>Party&amp;GO</b> al mòbil, toca <b>📺 A la tele</b> i escriu aquest codi:', conectando: 'Connectant…', sinRed: 'Sense connexió. Tornant-ho a provar…', esperando: 'Esperant el mòbil…', unido: 'Mòbil connectat! Comença una partida.', turno: 'Torn de %s', marcador: 'Marcador', gana: '🏆 Guanya %s!', pantalla: '⛶ Pantalla completa', codigo: 'Codi %s', caducada: 'Aquest codi ha caducat. Torna a carregar la pàgina.' },
+    nb: { elige: '👑 %s velger spill på telefonen', paso: 'Åpne <b>Party&amp;GO</b> på telefonen, trykk på <b>📺 Vis på TV</b> og skriv inn denne koden:', conectando: 'Kobler til…', sinRed: 'Ingen forbindelse. Prøver igjen…', esperando: 'Venter på telefonen…', unido: 'Telefonen er koblet til! Start et spill.', turno: '%s sin tur', marcador: 'Poeng', gana: '🏆 %s vinner!', pantalla: '⛶ Fullskjerm', codigo: 'Kode %s', caducada: 'Denne koden er utløpt. Last inn siden på nytt.' },
+    tr: { elige: '👑 %s telefonundan oyun seçiyor', paso: 'Telefonunda <b>Party&amp;GO</b>’yu aç, <b>📺 TV’de göster</b> düğmesine dokun ve şu kodu yaz:', conectando: 'Bağlanıyor…', sinRed: 'Bağlantı yok. Yeniden deneniyor…', esperando: 'Telefon bekleniyor…', unido: 'Telefon bağlandı! Bir oyun başlat.', turno: 'Sıra: %s', marcador: 'Puan durumu', gana: '🏆 Kazanan: %s!', pantalla: '⛶ Tam ekran', codigo: 'Kod %s', caducada: 'Bu kodun süresi doldu. Sayfayı yenile.' },
   };
   var MAS = {
  "es": {
@@ -297,12 +299,40 @@
   "movsub": "Si no s’obre sola: entra a Party&GO, toca «📺 A la tele» i escriu",
   "baja": "No tens l’app?",
   "esTele": "Això és la tele"
+ },
+ "nb": {
+  "secreto": "🤫 Det er hemmelig: vises bare på telefonen",
+  "escanea": "eller skann denne koden med telefonen",
+  "sala": "Rom %s",
+  "unete": "Bli med fra appen: «Bli med i et rom»",
+  "fin": "Spillet er slutt!",
+  "ganan": "🏆 %s vinner!",
+  "pasos": "Slik spiller dere",
+  "abre": "Åpne Party&GO",
+  "mov": "Koble til TV-en",
+  "movsub": "Hvis den ikke åpnes av seg selv: gå til Party&GO, trykk på «📺 Vis på TV» og skriv",
+  "baja": "Har du ikke appen?",
+  "esTele": "Dette er TV-en"
+ },
+ "tr": {
+  "secreto": "🤫 Bu bir sır: yalnızca telefonda görünür",
+  "escanea": "ya da bu kodu telefonunla tara",
+  "sala": "Oda %s",
+  "unete": "Uygulamadan katılın: «Odaya katıl»",
+  "fin": "Oyun bitti!",
+  "ganan": "🏆 Kazananlar: %s!",
+  "pasos": "Nasıl oynanır",
+  "abre": "Party&GO’yu aç",
+  "mov": "Televizyona bağlan",
+  "movsub": "Kendiliğinden açılmazsa: Party&GO’ya gir, «📺 TV’de göster» düğmesine dokun ve şunu yaz",
+  "baja": "Uygulaman yok mu?",
+  "esTele": "Bu televizyon"
  }
 };
   Object.keys(MAS).forEach(function (l) { Object.keys(MAS[l]).forEach(function (k) { TEXTOS[l][k] = MAS[l][k]; }); });
 
   var nav = navigator.language || 'es';
-  var lang = nav.indexOf('pt') === 0 ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : nav.slice(0, 2);
+  var lang = nav.indexOf('pt') === 0 ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : /^n[on]/i.test(nav) ? 'nb' : nav.slice(0, 2);
   function T() { return TEXTOS[lang] || TEXTOS.en; }
   function $(id) { return document.getElementById(id); }
   function fmt(s, x) { return s.replace('%s', x); }
@@ -559,13 +589,15 @@
     ver(mk, filas.length > 0);
     confeti(!!(s.gan || s.fin));
 
-    // Reloj: el móvil manda los segundos que quedan (`rq`); la tele cuenta sola hasta el siguiente mensaje.
+    // Reloj: el móvil manda los segundos que quedan (`rq`); la tele cuenta sola hasta el siguiente mensaje. Con «Más tiempo»
+    // (4.18), cada segundo de la partida dura `rl` de los de verdad.
     clearInterval(reloj);
     var r = $('reloj');
     if (typeof s.rq === 'number' && s.rq >= 0) {
-      finReloj = Date.now() + (s.rp ? s.rq : Math.max(0, s.rq - edad)) * 1000;
+      var paso = 1000 * (s.rl > 1 && s.rl < 10 ? s.rl : 1);
+      finReloj = Date.now() + (s.rp ? s.rq * paso : Math.max(0, s.rq * paso - edad * 1000));
       var tic = function () {
-        var q = Math.max(0, Math.ceil((finReloj - Date.now()) / 1000)), seg = q % 60;
+        var q = Math.max(0, Math.ceil((finReloj - Date.now()) / paso)), seg = q % 60;
         r.textContent = q >= 60 ? Math.floor(q / 60) + ':' + (seg < 10 ? '0' : '') + seg : String(q);
         r.className = q <= 5 && !s.rp ? 'poco' : '';
         if (s.rp) clearInterval(reloj); // en pausa
