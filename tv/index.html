@@ -44,6 +44,7 @@
   #titulo { font-size: 4.6vh; font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #reloj { font-size: 7vh; font-weight: 900; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
   #reloj.poco { background: #D92D3A; animation: late 1s infinite; }
+  #reloj.pausa:before { content: ''; display: inline-block; width: .17em; height: .62em; margin-right: .32em; border: solid; border-width: 0 .17em; }
   @keyframes late { 50% { transform: scale(1.08); } }
   #centro { display: flex; flex: 1 1 0; min-height: 0; margin: 2vh 0; }
   #portada { flex: none; height: 100%; max-width: 42vw; display: flex; align-items: center; margin-right: 3vw; }
@@ -91,6 +92,82 @@
   #confeti i { position: absolute; top: -4vh; width: 1.1vw; height: 2.2vh; border-radius: .3vh; animation: cae linear infinite; }
   @keyframes cae { to { transform: translateY(110vh) rotate(900deg); } }
 
+  /* 🎱 Bingo (4.19): el bombo y las últimas bolas a la izquierda; la bola, el tablero y la gente a la derecha */
+  #bingo { position: relative; flex: 1 1 0; min-width: 0; display: flex; }
+  #bgIzq { flex: none; width: 37vw; margin-right: 2.6vw; display: flex; flex-direction: column; align-items: center; justify-content: space-between; }
+  #bgBombo { display: block; }
+  #bgUlt { display: flex; align-items: center; justify-content: center; font-size: 9vh; height: 11vh; }
+  #bgUlt .bola { margin: 0 .07em; }
+  #bgUlt .bola:first-child { font-size: 1.2em; }
+  .bola { flex: none; display: flex; align-items: center; justify-content: center; width: 1em; height: 1em; border-radius: 50%;
+    box-shadow: inset -.07em -.09em .16em rgba(0,0,0,.38), inset .07em .07em .14em rgba(255,255,255,.4), 0 .04em .1em rgba(0,0,0,.4); }
+  .bola b { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 64%; height: 64%; border-radius: 50%; background: #fff; color: #241F2A; line-height: 1; }
+  .bola b span { font-size: .37em; font-weight: 900; }
+  .bola b i { font-size: .15em; font-weight: 900; font-style: normal; margin-bottom: .1em; }
+  #bgDer { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; }
+  #bgArriba { flex: none; display: flex; align-items: center; height: 25vh; }
+  #bgBola { flex: none; font-size: 24vh; margin-right: 2.4vw; }
+  #bgBola .sale { animation: bota .75s cubic-bezier(.2, 1.5, .4, 1); }
+  #bgBola .gira { animation: tiembla .5s linear infinite; }
+  #bgMote::first-letter { text-transform: uppercase; }
+  @keyframes bota { from { opacity: 0; transform: translateX(-9vw) rotate(-300deg) scale(.35); } to { opacity: 1; transform: none; } }
+  @keyframes tiembla { 25% { transform: rotate(-7deg); } 75% { transform: rotate(7deg); } }
+  #bgDice { flex: 1 1 0; min-width: 0; }
+  #bgMote { font-size: 5.4vh; font-weight: 900; line-height: 1.12; color: #FFC93C; animation: llega .4s ease-out; }
+  #bgTxt { font-size: 3.7vh; font-weight: 700; line-height: 1.25; margin-top: .8vh; }
+  #bgPar { font-size: 2.6vh; margin-top: .6vh; }
+  #bgTab { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; margin-top: 1.6vh; }
+  #bgTab div { flex: 1 1 0; min-height: 0; display: flex; }
+  #bgTab b { flex: 1 1 0; display: flex; align-items: center; justify-content: center; margin: .28vh .2vw; border-radius: 1.1vh; font-size: 3.4vh; font-weight: 800;
+    background: rgba(255,255,255,.07); color: rgba(255,255,255,.42); font-variant-numeric: tabular-nums; }
+  #bgTab b.si { color: #fff; }
+  #bgTab b.oscura { color: #241F2A; }
+  #bgTab b.ultima { box-shadow: 0 0 0 .55vh #FFC93C; animation: late 1s infinite; }
+  #bgTab b.letra { background: none; color: #FFC93C; font-size: 4.4vh; font-weight: 900; }
+  #bgGente { flex: none; display: flex; flex-wrap: wrap; margin-top: 1.2vh; font-size: 2.6vh; }
+  #bgGente.muchos { font-size: 2.1vh; } /* 12 personas, en dos o tres filas */
+  #bgGente div { display: flex; background: rgba(0,0,0,.34); border-radius: 99px; padding: .2em .8em; margin: .12em .4em .12em 0; font-weight: 700; white-space: nowrap; }
+  #bgGente span { max-width: 13vw; overflow: hidden; text-overflow: ellipsis; }
+  #bgGente b { color: #FFC93C; margin-left: .5em; }
+  #bgCartel { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; border-radius: 4vh; background: rgba(8,6,14,.82); }
+  #bgCartel > div { max-width: 78vw; max-height: 100%; overflow: hidden; text-align: center; animation: entra .4s ease-out; }
+  #bgCarTit { font-size: 11vh; font-weight: 900; color: #FFC93C; line-height: 1.1; }
+  #bgCarTxt { font-size: 6vh; font-weight: 800; line-height: 1.2; margin-top: 2.4vh; }
+  /* Alguien ha cantado: su cartón en grande y sus números, uno a uno. El tamaño de las casillas lo pone medidaPrueba(). */
+  #bgPrueba { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; border-radius: 4vh; background: rgba(8,6,14,.93); }
+  #bpTit { flex: none; max-width: 92%; font-size: 8vh; font-weight: 900; line-height: 1.12; text-align: center; color: #FFC93C; }
+  #bpCarton { flex: none; background: #FFF8E7; border-radius: .22em; padding: .1em; box-shadow: 0 0 0 .8vh #FFC93C; color: #241F2A; }
+  #bpCarton div { display: flex; }
+  #bpCarton b { flex: none; display: flex; align-items: center; justify-content: center; margin: .04em; border-radius: .16em; background: #fff; font-weight: 900; line-height: 1; opacity: .3; }
+  #bpCarton b.hueco { background: #C62828; opacity: .12; }
+  #bpCarton b.letra { background: none; color: #C62828; opacity: 1; }
+  #bpCarton b.toca, #bpCarton b.libre { opacity: 1; }
+  #bpCarton b.toca { box-shadow: inset 0 0 0 .05em #FFC93C; }
+  #bpCarton b.bien { opacity: 1; color: #fff; background: #2E7D32; animation: salta .42s ease-out; }
+  #bpCarton b.mal { opacity: 1; color: #fff; background: #B71C1C; animation: salta .42s ease-out; }
+  #bpCarton b i { margin-left: .14em; }
+  #bpCarton.noventa b { flex-direction: column; } /* casillas más altas que anchas: la marca, debajo del número */
+  #bpCarton.noventa b i { margin: .06em 0 0; }
+  @keyframes salta { from { transform: scale(1.5); } to { transform: none; } }
+  .marca-si, .marca-no { flex: none; display: inline-block; font-style: normal; }
+  .marca-si { width: .2em; height: .42em; border: solid currentColor; border-width: 0 .1em .1em 0; transform: rotate(42deg) translate(-.06em, -.05em); }
+  .marca-no { font-size: .7em; font-weight: 900; line-height: 1; }
+  #bpPie { flex: none; height: 17vh; display: flex; align-items: center; justify-content: center; }
+  #bpCuenta { font-size: 8vh; font-weight: 900; font-variant-numeric: tabular-nums; }
+  #bpVer { background: #fff; color: #2E7D32; border-radius: 3vh; padding: 1vh 3vw; text-align: center; box-shadow: 0 0 0 .8vh #2E7D32; animation: entra .4s ease-out; }
+  #bpVer.falso { color: #B71C1C; box-shadow: 0 0 0 .8vh #B71C1C; }
+  #bpVer b { display: block; font-size: 6.6vh; font-weight: 900; line-height: 1.15; }
+  #bpVer b i { margin-right: .3em; }
+  #bpVer span { display: block; font-size: 3.8vh; font-weight: 700; color: #241F2A; }
+  #salaQr { display: flex; align-items: center; justify-content: center; }
+  #salaQr canvas { width: 30vh; height: 30vh; border-radius: 1.6vh; image-rendering: pixelated; }
+  /* Pantallas casi cuadradas (un portátil 3:2, una tableta): las medidas van en alto y la columna de en medio se quedaba tan estrecha que cortaba el QR. */
+  @media (max-aspect-ratio: 31/20) {
+    #portada { max-width: 27vw; }
+    #marcador { width: 26vw; }
+    #salaQr canvas { width: 20vw; height: 20vw; }
+  }
+
   /* El móvil que ha leído el QR */
   #movil { height: 100%; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
   #movil > * { margin: 9px 0; }
@@ -120,8 +197,19 @@
       <div id="ganador" class="oculto"></div>
       <div id="texto"></div>
       <div id="opciones" class="oculto"></div>
+      <div id="salaQr" class="oculto"><canvas id="qrSala"></canvas></div>
       <div id="sub" class="oculto"></div>
       <div id="pasos" class="oculto"></div>
+    </div>
+    <div id="bingo" class="oculto">
+      <div id="bgIzq"><canvas id="bgBombo"></canvas><div id="bgUlt"></div></div>
+      <div id="bgDer">
+        <div id="bgArriba"><div id="bgBola"></div><div id="bgDice"><div id="bgMote"></div><div id="bgTxt"></div><div id="bgPar" class="suave"></div></div></div>
+        <div id="bgTab"></div>
+        <div id="bgGente"></div>
+      </div>
+      <div id="bgCartel" class="oculto"><div><div id="bgCarTit"></div><div id="bgCarTxt"></div></div></div>
+      <div id="bgPrueba" class="oculto"><div id="bpTit"></div><div id="bpCarton"></div><div id="bpPie"><div id="bpCuenta"></div><div id="bpVer" class="oculto"></div></div></div>
     </div>
     <div id="marcador" class="oculto"></div>
   </div>
@@ -339,14 +427,18 @@
   function ver(el, si) { el.classList[si ? 'remove' : 'add']('oculto'); }
   function vacia(el) { while (el.firstChild) el.removeChild(el.firstChild); }
   function pon(padre, tipo, clase, texto) { var e = document.createElement(tipo); if (clase) e.className = clase; if (texto !== undefined) e.textContent = texto; padre.appendChild(e); return e; }
+  // Una foto de perfil vive en su móvil: aquí, la cara de siempre.
+  function avatar(a) { return !a || /^photo:/.test(a) ? '🙂' : a; }
 
   // ---------- El móvil que ha leído el QR (…/tv/?c=ABCD) ----------
-  var cod = parametro('c').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-  if (cod.length === 4) {
+  // o el de una sala online (…/tv/?s=ABCD, 4.19): abre la app en la sala.
+  var deSala = parametro('s').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+  var cod = deSala || parametro('c').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+  if (cod.length >= 4) {
     ver($('espera'), false); ver($('movil'), true);
     document.documentElement.lang = lang;
-    $('movTit').textContent = '📺 ' + T().mov; $('movAbre').textContent = T().abre; $('movAbre').href = 'partygo://tele/' + cod;
-    $('movSub').textContent = T().movsub; $('movCod').textContent = cod; $('movBaja').textContent = T().baja; $('movTele').textContent = T().esTele;
+    $('movTit').textContent = deSala ? fmt(T().sala, cod) : '📺 ' + T().mov; $('movAbre').textContent = T().abre; $('movAbre').href = 'partygo://' + (deSala ? 'sala/' : 'tele/') + cod;
+    $('movSub').textContent = deSala ? T().unete : T().movsub; $('movCod').textContent = cod; $('movBaja').textContent = T().baja; $('movTele').textContent = T().esTele;
     if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { ver($('tiendaG'), false); } else if (/Android/.test(navigator.userAgent)) { ver($('tiendaA'), false); }
     ver($('tiendaY'), !/iPhone|iPad|Macintosh|Android/.test(navigator.userAgent));
     return;
@@ -406,11 +498,14 @@
     mezcla(mejor); formato(mejor);
     return m;
   }
-  function pintaQr() {
-    if (!codigo) { ver($('cajaQr'), false); return; }
-    var m = qr('https://partygoapp.github.io/tv/?c=' + codigo), z = 8, N = m.length + 8, cv = $('qr'), x = cv.getContext('2d');
+  function lienzoQr(cv, enlace) {
+    var m = qr(enlace), z = 8, N = m.length + 8, x = cv.getContext('2d');
     cv.width = cv.height = N * z; x.fillStyle = '#fff'; x.fillRect(0, 0, N * z, N * z); x.fillStyle = '#000';
     for (var i = 0; i < m.length; i++) for (var j = 0; j < m.length; j++) if (m[i][j]) x.fillRect((j + 4) * z, (i + 4) * z, z, z);
+  }
+  function pintaQr() {
+    if (!codigo) { ver($('cajaQr'), false); return; }
+    lienzoQr($('qr'), 'https://partygoapp.github.io/tv/?c=' + codigo);
     $('qrTxt').textContent = T().escanea;
     ver($('cajaQr'), true);
   }
@@ -423,7 +518,7 @@
 
   function pintaEspera(msg) {
     ver($('espera'), true); ver($('juego'), false); document.body.style.background = '';
-    confeti(false); antes = null; clearInterval(reloj);
+    confeti(false); antes = null; sinBingo(); clearInterval(reloj);
     $('paso').innerHTML = T().paso;
     $('codigo').textContent = codigo || '····';
     $('estado').textContent = msg || '';
@@ -495,12 +590,13 @@
     el.style.overflowWrap = el.style.wordWrap = ''; // ni con la letra más pequeña: ahora sí, que se parta
     for (i = 7; i >= 3 && !cabe(); i -= 0.6) ga.style.fontSize = i + 'vh';
   }
-  var tope = 22, antes = null, puntos = {}, juegoVisto = '';
+  var tope = 22, antes = null, puntos = {}, juegoVisto = '', salaVista = '';
 
   // Las carátulas: c/<idioma>/<juego>.webp, una carpeta por idioma (trabajo/caratulas_4_18/tele.py). Brasil usa las de Portugal
   // menos las dos que cambian de título. Un idioma sin carpeta, las inglesas; si falta una, no sale nada.
   var ARTE = { es: 1, en: 1, fr: 1, de: 1, it: 1, pt: 1, nl: 1, pl: 1, ca: 1, nb: 1, tr: 1 }, ARTE_BR = { voted_out: 1, mishmash: 1 };
-  function arte(j) { return lang === 'pt-BR' ? (ARTE_BR[j] ? 'pt-BR' : 'pt') : ARTE[lang] ? lang : 'en'; }
+  // El Bingo se llama igual en todos los idiomas menos en turco («Tombala»): una carátula para los demás.
+  function arte(j) { return j === 'bingo' ? (lang === 'tr' ? 'tr' : 'en') : lang === 'pt-BR' ? (ARTE_BR[j] ? 'pt-BR' : 'pt') : ARTE[lang] ? lang : 'en'; }
   var img = $('caratula'), sinCaratula = {};
   img.onerror = function () { sinCaratula[img.getAttribute('src')] = 1; ver($('portada'), false); requestAnimationFrame(ajusta); };
   img.onload = function () { requestAnimationFrame(ajusta); };
@@ -528,6 +624,177 @@
     document.body.style.background = 'radial-gradient(120% 120% at 50% 0%, rgb(' + o(m[1]) + ',' + o(m[2]) + ',' + o(m[3]) + ') 0%, #0B0B12 70%)';
   }
 
+  // ---------- 🎱 Bingo (4.19): el bombo, con las mismas cuentas que las apps (BomboDibujo) ----------
+  var BOLA_COL = ['#E53935', '#FB8C00', '#FDD835', '#43A047', '#00ACC1', '#1E88E5', '#5E35B1', '#D81B60', '#6D4C41'];
+  function colorBola(tipo, n) { return BOLA_COL[tipo === 75 ? Math.floor((n - 1) / 15) * 2 : Math.min(8, Math.floor(n / 10))]; }
+  function letraBola(tipo, n) { return tipo === 75 ? 'BINGO'.charAt(Math.floor((n - 1) / 15)) : ''; }
+  var B_N = 24, B_R = 0.135, B_LIBRE = 1 - B_R - 0.03, B_REPOSO = [];
+  (function () {
+    for (var fila = 0; B_REPOSO.length < B_N; fila++) {
+      var y = B_LIBRE - fila * B_R * 1.72, medio = Math.sqrt(Math.max(0, B_LIBRE * B_LIBRE - y * y)), caben = Math.floor(2 * medio / (2.04 * B_R)) + 1;
+      for (var k = 0; k < caben; k++) if (B_REPOSO.length < B_N) B_REPOSO.push([(k - (caben - 1) / 2) * 2.04 * B_R, y]);
+    }
+  })();
+  function suave(a, b, x) { var t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }
+  function sitioBola(i, p, ms) {
+    var r = B_REPOSO[i], v = suave(0, 0.12, p) * (1 - suave(0.78, 1, p));
+    if (v <= 0) return r;
+    var t = p * ms / 1000, a = i * 2.39996 + t * (2.2 + 0.9 * ((i * 7) % 5) / 5) * (i % 3 === 0 ? -1 : 1) * 2.4;
+    var d = B_LIBRE * (0.30 + 0.66 * Math.abs(Math.sin(i * 1.7 + t * (1.9 + ((i * 5) % 7) / 7) * 2)));
+    return [r[0] + (d * Math.cos(a) - r[0]) * v, r[1] + (d * Math.sin(a) - r[1]) * v];
+  }
+  function pintaBola(c, x, y, r, tipo, n, conNumero) {
+    c.fillStyle = colorBola(tipo, n); c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+    var g = c.createRadialGradient(x - r * 0.35, y - r * 0.45, r * 0.05, x, y, r);
+    g.addColorStop(0, 'rgba(255,255,255,.55)'); g.addColorStop(0.45, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(0,0,0,.28)');
+    c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, r * 0.6, 0, 7); c.fill();
+    if (conNumero) { c.fillStyle = '#241F2A'; c.font = '900 ' + r * 0.74 + 'px system-ui, Arial, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(n), x, y + r * 0.04); }
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  }
+  // El bombo entero en un cuadro de lado `lado`: p = punto del giro (0–1), 1 = parado.
+  function pintaBombo(c, lado, p, ms, tipo, numeros, sale) {
+    var cx = lado * 0.47, cy = lado * 0.43, R = lado * 0.36, k, i, x, giro = 2 * Math.PI * Math.round(ms / 900) * suave(0, 1, p);
+    c.clearRect(0, 0, lado, lado); c.lineCap = 'round';
+    // Peana y patas
+    var suelo = lado * 0.95;
+    c.fillStyle = 'rgba(0,0,0,.3)'; c.beginPath(); c.ellipse(cx, suelo + lado * 0.012, R * 1.16, lado * 0.03, 0, 0, 7); c.fill();
+    c.strokeStyle = '#8D5A2B'; c.lineWidth = lado * 0.034;
+    [-1, 1].forEach(function (s) { c.beginPath(); c.moveTo(cx + s * R * 1.1, cy); c.lineTo(cx + s * R * 1.02, suelo - lado * 0.03); c.stroke(); });
+    c.fillStyle = '#A66A33'; c.beginPath(); c.rect(cx - R * 1.18, suelo - lado * 0.05, R * 2.36, lado * 0.05); c.fill();
+    c.fillStyle = 'rgba(255,255,255,.18)'; c.fillRect(cx - R * 1.18, suelo - lado * 0.05, R * 2.36, lado * 0.012);
+    // Manivela: da vueltas con la jaula
+    var mx = cx + R * 1.1, brazo = R * 0.42, my = cy + brazo * Math.cos(giro);
+    c.strokeStyle = '#C9A24B'; c.lineWidth = lado * 0.02; c.beginPath(); c.moveTo(cx + R, cy); c.lineTo(mx + lado * 0.035, cy); c.lineTo(mx + lado * 0.035, my); c.lineTo(mx + lado * 0.085, my); c.stroke();
+    c.fillStyle = '#D92D3A'; c.beginPath(); c.arc(mx + lado * 0.095, my, lado * 0.026, 0, 7); c.fill();
+    // Fondo de la jaula y mitad de detrás de los aros
+    var f = c.createRadialGradient(cx - R * 0.3, cy - R * 0.4, R * 0.1, cx, cy, R); f.addColorStop(0, 'rgba(255,255,255,.20)'); f.addColorStop(1, 'rgba(0,0,0,.30)');
+    c.fillStyle = f; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.fill();
+    function aro(alto, ancho, color) { c.strokeStyle = color; c.lineWidth = ancho; c.beginPath(); c.save(); c.translate(cx, cy); c.scale(1, alto === 0 ? 0.001 : alto); c.arc(0, 0, R, 0, Math.PI); c.restore(); c.stroke(); }
+    var aros = []; for (k = 0; k < 4; k++) { x = giro + k * Math.PI / 4; aros.push(Math.sin(x) >= 0 ? Math.cos(x) : -Math.cos(x)); }
+    for (k = 0; k < 4; k++) aro(-aros[k], lado * 0.006, 'rgba(255,214,120,.35)');
+    // Bolas
+    for (i = 0; i < Math.min(B_N, numeros.length); i++) { var s = sitioBola(i, p, ms); pintaBola(c, cx + s[0] * R, cy + s[1] * R, B_R * R, tipo, numeros[i], lado > 260); }
+    // Mitad de delante, meridianos fijos y contorno
+    [-0.55, 0, 0.55].forEach(function (m) { var h = Math.sqrt(1 - m * m) * R; c.strokeStyle = 'rgba(255,214,120,.55)'; c.lineWidth = lado * 0.006; c.beginPath(); c.moveTo(cx + m * R, cy - h); c.lineTo(cx + m * R, cy + h); c.stroke(); });
+    for (k = 0; k < 4; k++) aro(aros[k], lado * 0.009, '#FFD678');
+    c.strokeStyle = '#E8B84A'; c.lineWidth = lado * 0.016; c.beginPath(); c.arc(cx, cy, R, 0, 7); c.stroke();
+    c.fillStyle = '#C9A24B'; [-1, 1].forEach(function (z) { c.beginPath(); c.arc(cx + z * R * 1.04, cy, lado * 0.028, 0, 7); c.fill(); });
+    // El tubo por donde sale la bola y su bandeja
+    c.fillStyle = '#C9A24B'; c.beginPath(); c.moveTo(cx - lado * 0.045, cy + R * 0.97); c.lineTo(cx + lado * 0.045, cy + R * 0.97); c.lineTo(cx + lado * 0.035, cy + R * 1.16); c.lineTo(cx - lado * 0.035, cy + R * 1.16); c.fill();
+    if (sale && p > 0.86) { var q = suave(0.86, 1, p); pintaBola(c, cx + q * R * 0.55, cy + R * 1.22 + Math.sin(q * 3) * lado * 0.004, B_R * R * 0.95, tipo, sale, lado > 260); }
+  }
+  // Las bolas que se ven dentro: siempre las mismas hasta que sale una de ellas (entonces entra otra de las que quedan).
+  function dentroBombo(tipo, bolas) {
+    var perm = [], i, en, res, k;
+    for (i = 0; i < tipo; i++) perm.push(1 + (i * 37) % tipo);
+    en = perm.slice(0, B_N); res = perm.slice(B_N);
+    bolas.forEach(function (n) {
+      k = en.indexOf(n);
+      if (k < 0) { k = res.indexOf(n); if (k >= 0) res.splice(k, 1); } else if (res.length) en[k] = res.shift(); else en.splice(k, 1);
+    });
+    return en;
+  }
+  function ponBola(padre, tipo, n, clase) {
+    var d = pon(padre, 'div', 'bola' + (clase ? ' ' + clase : '')), b = pon(d, 'b'); d.style.background = n ? colorBola(tipo, n) : '#7A7488';
+    if (n && letraBola(tipo, n)) pon(b, 'i', '', letraBola(tipo, n));
+    pon(b, 'span', '', n ? String(n) : '?'); return d;
+  }
+  // Lo que se sabe del Bingo ahora mismo; `desde` y `ms`, el giro en marcha (la tele lo acaba sola y enseña la bola).
+  var bg = null, bgPide = 0;
+  function pintaBingo(s, edad) {
+    var g = s.bg, bolas = (g.b || []).map(Number), total = g.gt || 2600, falta = (g.g || 0) - edad * 1000, clave = (g.pa || 1) + '/' + bolas.length;
+    var gira = falta > 0 && bolas.length > 0, sigue = bg && bg.gira && bg.clave === clave;
+    bg = { s: s, g: g, tipo: g.t === 75 ? 75 : 90, bolas: bolas, clave: clave, gira: gira, ms: total, nueva: !(bg && bg.vista === clave), vista: bg ? bg.vista : '',
+      desde: gira ? (sigue ? bg.desde : Date.now() - (total - falta)) : 0 };
+    pintaPrueba(g, edad); bgDatos(); if (!bgPide) bgCuadro();
+  }
+  function bgCuadro() {
+    bgPide = 0; if (!bg) return;
+    var p = bg.gira ? Math.min(1, (Date.now() - bg.desde) / bg.ms) : 1, cv = $('bgBombo');
+    if (bg.gira && p >= 1) { bg.gira = false; bgDatos(); }
+    var lado = Math.round(Math.min($('bgIzq').clientWidth, $('bingo').clientHeight - $('bgUlt').offsetHeight - 8));
+    if (lado > 40) {
+      if (cv.width !== lado) { cv.width = cv.height = lado; }
+      var vistas = bg.gira ? bg.bolas.slice(0, -1) : bg.bolas;
+      pintaBombo(cv.getContext('2d'), lado, p, bg.ms, bg.tipo, dentroBombo(bg.tipo, vistas), bg.bolas[bg.bolas.length - 1] || 0);
+    }
+    if (bg.gira) bgPide = requestAnimationFrame(bgCuadro);
+  }
+  function bgDatos() {
+    var g = bg.g, tipo = bg.tipo, vistas = bg.gira ? bg.bolas.slice(0, -1) : bg.bolas, ultima = vistas[vistas.length - 1], i, f, n, c;
+    var caja = $('bgBola'); vacia(caja);
+    if (bg.gira) ponBola(caja, tipo, 0, 'gira'); else if (ultima) { ponBola(caja, tipo, ultima, bg.vista !== bg.clave ? 'sale' : ''); bg.vista = bg.clave; }
+    var mote = $('bgMote'); if (mote.textContent !== (bg.gira ? '' : g.m || '')) { mote.textContent = bg.gira ? '' : g.m || ''; mote.style.animation = 'none'; void mote.offsetWidth; mote.style.animation = ''; }
+    $('bgTxt').textContent = g.f === 'play' || g.f === 'pick' || !g.f ? g.tx || '' : '';
+    $('bgPar').textContent = g.px || '';
+    var ult = $('bgUlt'); vacia(ult); vistas.slice(0, bg.gira ? undefined : -1).slice(-5).reverse().forEach(function (x) { ponBola(ult, tipo, x); });
+    var tab = $('bgTab'), cols = tipo === 75 ? 15 : 10; vacia(tab);
+    for (i = 0; i < tipo; i += cols) {
+      f = pon(tab, 'div'); if (tipo === 75) pon(f, 'b', 'letra', 'BINGO'.charAt(i / 15));
+      for (n = i + 1; n <= i + cols; n++) {
+        c = pon(f, 'b', '', String(n));
+        if (vistas.indexOf(n) >= 0) { c.className = 'si' + (/FB8C00|FDD835|00ACC1/.test(colorBola(tipo, n)) ? ' oscura' : '') + (n === ultima ? ' ultima' : ''); c.style.background = colorBola(tipo, n); }
+      }
+    }
+    var ge = $('bgGente'), quienes = (Array.isArray(bg.s.mk) ? bg.s.mk : []).slice(0, 12); vacia(ge);
+    ge.className = quienes.length > 6 ? 'muchos' : '';
+    quienes.forEach(function (j) { var x = pon(ge, 'div'); pon(x, 'span', '', avatar(j.a) + ' ' + (j.n || '')); if (j.p !== undefined && j.p !== null && j.p !== '') pon(x, 'b', '', String(j.p)); });
+    var car = $('bgCartel'), si = g.f === 'end' || g.f === 'dare';
+    if (si) { $('bgCarTit').textContent = g.tx || ''; $('bgCarTxt').textContent = g.f === 'dare' ? g.re || '' : ''; }
+    ver(car, si); confeti(g.f === 'end' || !!(prueba && prueba.fiesta));
+  }
+  function sinBingo() { bg = prueba = null; clearTimeout(pruebaReloj); }
+
+  // Alguien ha cantado (`co`): su cartón y sus números, uno a uno, al mismo paso que en los móviles (`BingoComprueba`). El móvil manda lo
+  // que queda de todo (`m`): de ahí sale cuándo empezó, y quien llega tarde ve de golpe lo ya comprobado.
+  var prueba = null, pruebaReloj = 0;
+  function pintaPrueba(g, edad) {
+    var c = g.f === 'check' && g.co && g.co.k ? g.co : null;
+    ver($('bgPrueba'), !!c); clearTimeout(pruebaReloj);
+    if (!c) { prueba = null; return; }
+    var clave = [bg.clave, c.ti].join('/');
+    if (!prueba || prueba.clave !== clave) {
+      prueba = { clave: clave, celdas: [], fin: false, fiesta: false };
+      $('bpTit').textContent = avatar(c.a) + ' ' + (c.ti || '');
+      var caja = $('bpCarton'), cols = bg.tipo === 75 ? 5 : 9, i, f; vacia(caja); caja.className = bg.tipo === 75 ? '' : 'noventa';
+      if (bg.tipo === 75) { f = pon(caja, 'div'); for (i = 0; i < 5; i++) pon(f, 'b', 'letra', 'BINGO'.charAt(i)); }
+      for (i = 0; i < c.c.length; i++) {
+        if (i % cols === 0) f = pon(caja, 'div');
+        prueba.celdas.push(pon(f, 'b', c.c[i] === 0 ? 'hueco' : c.c[i] < 0 ? 'libre' : '', c.c[i] === 0 ? '' : c.c[i] < 0 ? '★' : String(c.c[i])));
+      }
+      ver($('bpCuenta'), true); ver($('bpVer'), false); medidaPrueba();
+    }
+    prueba.c = c; prueba.desde = Date.now() + (c.m || 0) - edad * 1000 - (c.e + c.k.length * c.p + c.w);
+    pasoPrueba();
+  }
+  function medidaPrueba() {
+    var tipo75 = bg.tipo === 75, cols = tipo75 ? 5 : 9, filas = tipo75 ? 6 : 3, W = $('bingo').clientWidth, H = $('bingo').clientHeight;
+    var alto = 0.55 * H / filas, ancho = Math.min(0.94 * W / (cols + 0.6), alto * (tipo75 ? 1.6 : 1.05)), i, l = $('bpCarton').getElementsByTagName('b');
+    alto = Math.min(alto, ancho * 1.5);
+    $('bpCarton').style.fontSize = Math.min(ancho, alto) * (tipo75 ? 0.62 : 0.56) + 'px';
+    for (i = 0; i < l.length; i++) { l[i].style.width = ancho * 0.94 + 'px'; l[i].style.height = alto * 0.94 + 'px'; }
+  }
+  function pasoPrueba() {
+    var c = prueba.c, n = c.k.length, pasa = Date.now() - prueba.desde, vistos = Math.max(0, Math.min(n, Math.floor((pasa - c.e) / c.p) + 1)), bien = 0, i, x, clase;
+    for (i = 0; i < n; i++) {
+      x = prueba.celdas[c.k[i]]; clase = i >= vistos ? 'toca' : c.h[i] ? 'bien' : 'mal';
+      if (clase === 'bien') bien++;
+      if (!x || x.className === clase) continue;
+      x.className = clase;
+      if (i < vistos) marca(x, c.h[i]);
+    }
+    $('bpCuenta').textContent = bien + ' / ' + n;
+    if (pasa >= c.e + n * c.p && !prueba.fin) {
+      var v = $('bpVer'), vale = c.h.indexOf(0) < 0, b; vacia(v);
+      v.className = vale ? '' : 'falso'; b = pon(v, 'b'); marca(b, vale); b.appendChild(document.createTextNode(c.ve || '')); if (c.de) pon(v, 'span', '', c.de);
+      ver($('bpCuenta'), false); ver(v, true);
+      prueba.fin = true; prueba.fiesta = vale && n > 5; confeti(prueba.fiesta);
+    }
+    if (!prueba.fin) pruebaReloj = setTimeout(pasoPrueba, 50);
+  }
+  // ✓ o ✗ sin contar con que la tele tenga esos símbolos: la primera, dibujada; la otra, el signo de multiplicar.
+  function marca(x, si) { pon(x, 'i', si ? 'marca-si' : 'marca-no', si ? '' : '×'); }
+
   function pinta(s, edad) {
     edad = edad || 0;
     if (s.lang && TEXTOS[s.lang]) lang = s.lang;
@@ -544,19 +811,27 @@
     var preparando = /^⚙️/.test(s.tx || '') || (s.pasos && s.pasos.length), hayOp = Array.isArray(s.op) && s.op.length > 0;
     // Un juego con secretos y nada destapado todavía: antes salía la tarjeta vacía.
     var secreto = !s.tx && !hayOp && !s.gan && !s.fin && !s.sala && !s.sub;
-    var texto = s.tx || (secreto ? T().secreto : s.sala ? fmt(T().sala, s.sala) : s.fin && !s.gan ? T().fin : '');
+    // Al acabar en una sala, el podio y ya está: ni la carátula ni cómo se entra (estrujaban el nombre de quien gana).
+    var enSala = !!s.sala && !s.fin;
+    var texto = s.tx || (secreto ? T().secreto : enSala ? fmt(T().sala, s.sala) : s.fin && !s.gan ? T().fin : '');
     tope = secreto || preparando || s.fin ? 7 : 22;
     $('juego').className = s.fin ? 'fin' : '';
-    portada(s.j, preparando || secreto || !!s.sala);
+    var conBingo = !!(s.bg && s.bg.t && !s.fin);
+    portada(s.j, !conBingo && (preparando || secreto || enSala));
+    ver($('bingo'), conBingo);
+    if (!conBingo) sinBingo();
+    var enlace = 'https://partygoapp.github.io/tv/?s=' + s.sala, conQr = enSala && !s.tx && !conBingo && /^[A-Z0-9]{4,6}$/.test(s.sala);
+    ver($('salaQr'), conQr); if (conQr) { if (salaVista !== s.sala) lienzoQr($('qrSala'), enlace); salaVista = s.sala; }
 
     var turno = $('turno'), gan = $('ganador'), sub = $('sub');
     ver(turno, !!s.tu); turno.textContent = s.tu ? fmt(T().turno, s.tu) : '';
     ver(gan, !!s.gan); gan.textContent = s.gan ? fmt(s.gv ? T().ganan : T().gana, s.gan) : '';
     $('texto').textContent = texto;
-    var subTxt = s.sub || (s.sala && !s.tx ? T().unete : '');
+    var subTxt = s.sub || (enSala && !s.tx ? T().unete + (/^[A-Z0-9]{4,6}$/.test(s.sala) ? '\n' + T().escanea : '') : '');
     ver(sub, !!subTxt); sub.textContent = subTxt;
     var clave = s.j + '|' + texto + '|' + (s.gan || '');
     if (clave !== antes) { var tj = $('tarjeta'); tj.className = ''; void tj.offsetWidth; tj.className = 'nueva'; antes = clave; }
+    ver($('tarjeta'), !conBingo);
 
     var op = $('opciones'); vacia(op);
     if (hayOp) s.op.slice(0, 8).forEach(function (o, i) {
@@ -579,7 +854,7 @@
       mk.style.fontSize = Math.min(3.8, (s.fin || !conPuntos ? 70 : 64) / filas.length / 2.15) + 'vh';
       filas.forEach(function (j) {
         var f = pon(mk, 'div', 'fila' + (j.n && j.n === s.tu ? ' yo' : '') + (s.fin && j.q === 1 ? ' oro' : ''));
-        pon(f, 'span', 'av', s.fin && j.q >= 1 && j.q <= 3 ? '🥇🥈🥉'.substr((j.q - 1) * 2, 2) : j.a || '🙂'); pon(f, 'span', 'n', j.n || '');
+        pon(f, 'span', 'av', s.fin && j.q >= 1 && j.q <= 3 ? '🥇🥈🥉'.substr((j.q - 1) * 2, 2) : avatar(j.a)); pon(f, 'span', 'n', j.n || '');
         if (j.p !== undefined && j.p !== null && j.p !== '') {
           pon(f, 'span', 'p', String(j.p));
           var v = /^-?\d+$/.test(String(j.p)) ? parseInt(j.p, 10) : null, viejo = puntos[j.n];
@@ -588,8 +863,8 @@
       });
     }
     puntos = nuevos;
-    ver(mk, filas.length > 0);
-    confeti(!!(s.gan || s.fin));
+    ver(mk, filas.length > 0 && !conBingo);
+    if (conBingo) pintaBingo(s, edad); else confeti(!!(s.gan || s.fin));
 
     // Reloj: el móvil manda los segundos que quedan (`rq`); la tele cuenta sola hasta el siguiente mensaje. Con «Más tiempo»
     // (4.18), cada segundo de la partida dura `rl` de los de verdad.
@@ -601,17 +876,18 @@
       var tic = function () {
         var q = Math.max(0, Math.ceil((finReloj - Date.now()) / paso)), seg = q % 60;
         r.textContent = q >= 60 ? Math.floor(q / 60) + ':' + (seg < 10 ? '0' : '') + seg : String(q);
-        r.className = q <= 5 && !s.rp ? 'poco' : '';
+        // En el Bingo solo hay reloj cuando alguien ha parado el bombo: lleva las dos barras de «pausa».
+        r.className = (q <= 5 && !s.rp ? 'poco' : '') + (conBingo ? ' pausa' : '');
         if (s.rp) clearInterval(reloj); // en pausa
       };
       tic(); reloj = setInterval(tic, 250);
     } else r.className = 'oculto';
 
-    requestAnimationFrame(ajusta);
+    if (!conBingo) requestAnimationFrame(ajusta);
   }
 
   $('pantalla').onclick = function () { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { var p = f.call(d); if (p && p['catch']) p['catch'](function () {}); } };
-  addEventListener('resize', function () { if (enJuego()) requestAnimationFrame(ajusta); });
+  addEventListener('resize', function () { if (bg) { if (prueba) medidaPrueba(); if (!bgPide) bgCuadro(); } else if (enJuego()) requestAnimationFrame(ajusta); });
   // Que la tele no se apague durante la fiesta (donde el navegador lo permita).
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request('screen')['catch'](function () {}); }
   despierta(); document.addEventListener('visibilitychange', function () { if (!document.hidden) despierta(); });
