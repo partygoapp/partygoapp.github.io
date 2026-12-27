@@ -10,43 +10,78 @@
   /* 📺 Modo tele de Party&GO. Página estática: se conecta al relé y enseña en grande lo que manda el móvil.
      Pensada para verse a 3 metros: todo en vw/vh, nada que tocar (salvo pantalla completa).
      ⚠️ Las teles llevan navegadores de hace años (Chromium 53–79): aquí NO se usa `gap` en flex, `color-mix`, `inset`,
-     `aspect-ratio`, `?.`, `??`, flechas ni `const`. Se escribe en trabajo/tele_4_16/plantilla.html y lo monta monta.py. */
+     `aspect-ratio`, `?.`, `??`, flechas ni `const`. Se edita AQUÍ (la plantilla de trabajo/tele_4_16 está retirada).
+     27 dic 2026: escanear es la forma de entrar. Al abrir, el QR en grande; en partida, uno pequeño siempre arriba; en una sala, el
+     de la sala. Todos llevan a ../m/, que abre la app o invita a instalarla. */
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #0B0B12; color: #fff; overflow: hidden;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
   .oculto { display: none !important; }
   .suave { color: rgba(255,255,255,.72); }
 
-  /* Pantalla del código */
-  #espera { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 3vh 4vw; }
-  #espera > * { margin: 1.4vh 0; }
-  #espera .logo { height: 20vh; max-width: 86vw; object-fit: contain; }
-  #paso { font-size: 3.6vh; color: rgba(255,255,255,.72); max-width: 80vw; line-height: 1.35; }
+  /* Pantalla de espera: el QR manda; al lado, qué hacer y el código para quien prefiera escribirlo. La letra de #lado la pone encaja(). */
+  #espera { position: relative; height: 100%; display: flex; align-items: center; justify-content: center; padding: 4vh 4.5vw;
+    background: radial-gradient(95% 140% at 20% 50%, #54289A 0%, #221341 48%, #0B0B12 86%); }
+  .papel { background: #fff; border-radius: 2.6vmin; overflow: hidden; }
+  .papel canvas { display: block; }
+  #izq { position: relative; flex: none; }
+  #cajaQr { box-shadow: 0 2vh 8vh rgba(0,0,0,.5); }
+  #cajaQr.vacio { background: rgba(255,255,255,.08); }
+  #cajaQr.vacio canvas { visibility: hidden; }
+  .sinRed #cajaQr { opacity: .22; }
+  #lado { flex: 1 1 0; min-width: 0; max-height: 100%; margin-left: 5vw; font-size: 3.8vmin; }
+  #lado .logo { display: block; height: 4em; max-width: 100%; object-fit: contain; object-position: left center; }
+  #esTit { font-size: 2.5em; font-weight: 900; line-height: 1.08; margin-top: .3em; overflow-wrap: break-word; word-wrap: break-word; }
+  .conGente #esTit { font-size: 1.75em; }
+  #esCam { font-size: 1.16em; font-weight: 600; line-height: 1.3; margin-top: .5em; color: rgba(255,255,255,.88); }
+  /* «Descarga Party&GO»: el icono y, en pequeño para que nadie los confunda con el de la partida, los QR de las dos tiendas */
+  .baja { display: flex; align-items: center; margin-top: 1em; padding: .7em .8em; border-radius: 1em; background: rgba(255,255,255,.09); }
+  .baja > img { flex: none; width: 4em; height: 4em; border-radius: 22%; margin-right: .7em; }
+  .baja > p { flex: 1 1 0; min-width: 0; line-height: 1.2; text-align: left; }
+  .baja > p b { display: block; font-size: 1.08em; font-weight: 900; }
+  .baja > p span { display: block; font-size: .94em; font-weight: 600; color: rgba(255,255,255,.86); margin-top: .15em; }
+  .baja .tienda { flex: none; margin-left: .6em; text-align: center; }
+  .baja .papel { display: inline-block; border-radius: .4em; vertical-align: top; }
+  .baja small { display: block; font-size: .72em; font-weight: 700; line-height: 1.2; margin-top: .3em; white-space: nowrap; color: rgba(255,255,255,.9); }
+  #esO { display: flex; align-items: center; margin: .8em 0 .6em; font-size: .95em; color: rgba(255,255,255,.66); }
+  #esO i { flex: 1 1 0; height: .1em; background: rgba(255,255,255,.2); }
+  #esO span { margin: 0 .9em; }
+  #paso { font-size: .95em; color: rgba(255,255,255,.76); line-height: 1.35; }
   #paso b { color: #fff; }
-  #claves { display: flex; align-items: center; justify-content: center; }
-  #codigo { font-size: 20vh; font-weight: 900; letter-spacing: .12em; line-height: 1; padding: 2vh 3vw 2vh 4vw; border-radius: 3vh;
-    background: rgba(255,255,255,.08); border: .5vh solid rgba(255,255,255,.18); }
-  #cajaQr { margin-left: 3vw; text-align: center; }
-  #qr { width: 22vh; height: 22vh; border-radius: 1.6vh; background: #fff; display: block; margin: 0 auto; image-rendering: pixelated; }
-  #cajaQr p { font-size: 2.2vh; max-width: 26vh; margin: 1vh auto 0; line-height: 1.25; }
-  #estado { font-size: 3.4vh; color: rgba(255,255,255,.72); min-height: 4.4vh; }
-  .gente { display: flex; flex-wrap: wrap; justify-content: center; max-width: 86vw; }
-  .gente span { background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: .6vh 1.6vw; margin: .5vh .5vw; font-weight: 700; animation: entra .35s ease-out; }
-  #espera .gente span { font-size: 3vh; }
-  #pie .gente { justify-content: flex-start; max-width: 60vw; }
-  #pie .gente span { font-size: 1.9vh; padding: .3vh 1vw; margin: .2vh .3vw; }
+  #codigo { display: inline-block; font-size: 2.5em; font-weight: 900; letter-spacing: .14em; line-height: 1; margin-top: .28em; padding: .2em .24em .2em .38em; border-radius: .24em;
+    background: rgba(255,255,255,.1); border: .05em solid rgba(255,255,255,.2); }
+  .conGente #codigo { font-size: 1.7em; }
+  #estado { font-size: .95em; color: rgba(255,255,255,.76); margin-top: .8em; }
+  #gente { margin: .7em 0 .3em; }
+  #izq .pantalla { position: absolute; top: 100%; left: 50%; margin-top: 3vh; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+  .gente { display: flex; flex-wrap: wrap; }
+  .gente span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: .25em .8em; margin: 0 .5em .4em 0; font-weight: 700; white-space: nowrap; animation: entra .35s ease-out; }
   @keyframes entra { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
 
   /* Pantalla de juego */
-  #juego { height: 100%; display: flex; flex-direction: column; padding: 3vh 4vw; }
-  #cabecera { display: flex; align-items: center; flex: none; }
-  #emoji { font-size: 7vh; margin-right: 1.6vw; }
-  #titulo { font-size: 4.6vh; font-weight: 800; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  #reloj { font-size: 7vh; font-weight: 900; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
+  #juego { height: 100%; display: flex; flex-direction: column; padding: 3vh 3.6vw; }
+  #cabecera { display: flex; align-items: center; flex: none; height: 16vh; }
+  #cabecera .marca { flex: none; height: 12vh; max-width: 18vw; object-fit: contain; margin-right: 2vw; }
+  #cabMedio { flex: 1 1 0; min-width: 0; }
+  #cabTit { display: flex; align-items: center; }
+  #emoji { flex: none; font-size: 6.4vh; line-height: 1.1; margin-right: 1.2vw; }
+  #titulo { font-size: 5.6vh; line-height: 1.15; font-weight: 800; flex: 1 1 0; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #cabGente { display: flex; align-items: center; height: 5vh; margin-top: 1vh; }
+  #pieGente { flex-wrap: nowrap; overflow: hidden; font-size: 2.3vh; }
+  #pieGente span { margin-bottom: 0; }
+  .pantalla { flex: none; background: rgba(0,0,0,.25); border: .2vh solid rgba(255,255,255,.3); color: rgba(255,255,255,.86); border-radius: 1vh; padding: .6vh 1vw; font: inherit; font-size: 2.1vh; cursor: pointer; white-space: nowrap; }
+  .pantalla:focus { outline: none; border-color: #FFC93C; color: #fff; }
+  /* Quien llega tarde: el QR sigue arriba, con su código */
+  #unete { flex: none; display: flex; align-items: center; margin-left: 2.2vw; background: rgba(0,0,0,.36); border-radius: 2.4vh; }
+  #unete .dice { text-align: right; padding: 0 1.1vw 0 1.5vw; }
+  #unete .dice b { display: block; font-size: 3.4vh; line-height: 1.2; font-weight: 900; color: #FFC93C; }
+  #unete .dice span { display: block; font-size: 2.8vh; line-height: 1.3; font-weight: 800; white-space: nowrap; }
+  #unete .papel { border-radius: 1.6vh; }
+  #reloj { flex: none; margin-left: 2vw; font-size: 7.4vh; line-height: 1.2; font-weight: 900; padding: .5vh 2vw; border-radius: 2vh; background: rgba(0,0,0,.35); font-variant-numeric: tabular-nums; }
   #reloj.poco { background: #D92D3A; animation: late 1s infinite; }
   #reloj.pausa:before { content: ''; display: inline-block; width: .17em; height: .62em; margin-right: .32em; border: solid; border-width: 0 .17em; }
   @keyframes late { 50% { transform: scale(1.08); } }
-  #centro { display: flex; flex: 1 1 0; min-height: 0; margin: 2vh 0; }
+  #centro { display: flex; flex: 1 1 0; min-height: 0; margin-top: 2vh; }
   #portada { flex: none; height: 100%; max-width: 42vw; display: flex; align-items: center; margin-right: 3vw; }
   #portada img { max-height: 100%; max-width: 100%; border-radius: 3vh; box-shadow: 0 2vh 6vh rgba(0,0,0,.45); animation: entra .5s ease-out; }
   #tarjeta { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
@@ -80,14 +115,8 @@
   @keyframes vuela { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-1.4em); } }
   .fin #marcador { width: 42vw; }
   .fin .fila.oro { font-size: 1.16em; background: rgba(255,201,60,.26); }
-  #pie { display: flex; justify-content: space-between; align-items: center; font-size: 2.2vh; color: rgba(255,255,255,.72); flex: none; }
-  #pie .marca { display: flex; align-items: center; }
-  #pie .marca img { height: 5vh; margin-right: 1.4vw; }
-  #pieCodigo { margin-right: 1vw; white-space: nowrap; }
   #ganador { font-size: 8.4vh; font-weight: 900; color: #FFC93C; line-height: 1.1; animation: gana 1.4s ease-in-out infinite; max-width: 100%; overflow-wrap: break-word; }
   @keyframes gana { 50% { transform: scale(1.05); } }
-  #pantalla { background: none; border: .2vh solid rgba(255,255,255,.3); color: rgba(255,255,255,.8); border-radius: 1vh; padding: .6vh 1vw; font-size: 2vh; cursor: pointer; }
-  #pantalla:focus { outline: none; border-color: #FFC93C; color: #fff; }
   #confeti { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; overflow: hidden; }
   #confeti i { position: absolute; top: -4vh; width: 1.1vw; height: 2.2vh; border-radius: .3vh; animation: cae linear infinite; }
   @keyframes cae { to { transform: translateY(110vh) rotate(900deg); } }
@@ -159,37 +188,86 @@
   #bpVer b { display: block; font-size: 6.6vh; font-weight: 900; line-height: 1.15; }
   #bpVer b i { margin-right: .3em; }
   #bpVer span { display: block; font-size: 3.8vh; font-weight: 700; color: #241F2A; }
-  #salaQr { display: flex; align-items: center; justify-content: center; }
-  #salaQr canvas { width: 30vh; height: 30vh; border-radius: 1.6vh; image-rendering: pixelated; }
-  /* Pantallas casi cuadradas (un portátil 3:2, una tableta): las medidas van en alto y la columna de en medio se quedaba tan estrecha que cortaba el QR. */
-  @media (max-aspect-ratio: 31/20) {
-    #portada { max-width: 27vw; }
-    #marcador { width: 26vw; }
-    #salaQr canvas { width: 20vw; height: 20vw; }
-  }
-
-  /* El móvil que ha leído el QR */
-  #movil { height: 100%; overflow: auto; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
-  #movil > * { margin: 9px 0; }
-  #movil img { width: 60%; max-width: 260px; }
-  #movil h1 { font-size: 26px; }
-  #movil p { font-size: 17px; line-height: 1.4; max-width: 420px; }
-  #movil .cod { font-size: 54px; font-weight: 900; letter-spacing: .12em; }
-  #movil a { color: #fff; }
-  #movil .boton { display: block; background: #FFC93C; color: #1B1500; font-weight: 800; font-size: 20px; text-decoration: none; padding: 16px 28px; border-radius: 18px; }
+  /* La sala, esperando gente: su QR en grande, en el mismo sitio que el de la tele; luego la carátula y quién está */
+  #salaQr { font-size: 4.6vh; font-weight: 700; line-height: 1.25; max-width: 100%; }
+  #salaQr .papel { display: inline-block; }
+  #salaTit { font-size: 1.3em; font-weight: 900; line-height: 1.12; margin-top: .4em; }
+  #salaCod { font-size: 1.1em; font-weight: 900; color: #FFC93C; margin-top: .2em; }
+  #salaSub { font-size: .66em; color: rgba(255,255,255,.8); margin-top: .3em; }
+  #salaSub.descarga { display: flex; align-items: center; justify-content: center; text-align: left; line-height: 1.2; margin-top: .8em; }
+  #salaSub img { flex: none; width: 2.7em; height: 2.7em; border-radius: 22%; margin-right: .6em; }
+  #salaSub b { display: block; color: #fff; }
+  .sala #tarjeta { order: 0; flex: 0 1 auto; width: 40vw; padding: 2vh 2vw; }
+  .sala #portada { order: 1; max-width: 25vw; margin: 0 0 0 2.6vw; }
+  .sala #marcador { order: 2; flex: 1 1 0; width: auto; margin-left: 2.6vw; }
+  .estrecha #cabecera .marca { display: none; }
+  .estrecha #lado .logo { display: none; } /* ya está el icono: ese sitio, para la letra */
+  .estrecha #lado h1 { margin-top: 0; }
+  .estrecha .baja { flex-wrap: wrap; }
+  .estrecha .baja > p { flex: 1 1 60%; }
+  .estrecha .baja .tienda { margin: .7em 1.2em 0 0; }
+  .depie .baja { display: inline-flex; flex-wrap: nowrap; max-width: 100%; }
+  .depie .baja > p { flex: 1 1 auto; }
+  .depie .baja .tienda { margin: 0 0 0 .8em; }
+  .estrecha.sala #portada { display: none; }
+  .estrecha.sala #tarjeta { width: 56vw; }
+  .estrecha #portada { max-width: 27vw; }
+  .estrecha #marcador { width: 26vw; }
+  .estrecha.sala #marcador { width: auto; }
+  .estrecha.fin #marcador { width: 42vw; }
+  /* De pie (una tableta, un monitor girado): uno encima de otro */
+  .depie #espera { flex-direction: column; }
+  .depie #izq .pantalla { display: none; }
+  .depie #lado { flex: 0 1 auto; width: 100%; margin: 4vh 0 0; text-align: center; }
+  .depie #lado .logo { margin: 0 auto; object-position: center; }
+  .depie #lado .gente { justify-content: center; }
+  .depie #cabecera { height: auto; flex-wrap: wrap; justify-content: flex-end; }
+  .depie #cabecera .marca { display: block; height: 8vh; max-width: 40vw; margin-right: auto; }
+  .depie #cabMedio { order: 5; flex: 1 1 100%; margin-top: 1.4vh; }
+  .depie #titulo { font-size: 5.6vw; }
+  .depie #emoji { font-size: 6.4vw; margin-right: 2vw; }
+  .depie #cabGente .pantalla { display: none; }
+  .depie #reloj { font-size: 5.4vh; }
+  .depie #unete .dice b { font-size: 2.4vh; }
+  .depie #unete .dice span { font-size: 2vh; }
+  .depie #centro { flex-direction: column; }
+  .depie #tarjeta { flex: 1 1 0; width: 100%; }
+  .depie #portada { height: 22vh; max-width: 100%; justify-content: center; margin: 0 0 2vh; }
+  .depie.sala #portada, .depie.sala #tarjeta { width: 100%; margin-left: 0; }
+  .depie #marcador, .depie.fin #marcador { flex: none; width: 100%; margin: 2vh 0 0; display: flex; flex-wrap: wrap; justify-content: space-between; }
+  .depie #marcador h2 { width: 100%; font-size: 2.2vh; }
+  .depie #marcador .fila { width: 49%; }
+  .depie .fin .fila.oro, .depie.fin .fila.oro { width: 100%; }
 </style>
 </head>
 <body>
 <section id="espera">
-  <img class="logo" src="logo.webp" alt="Party&amp;GO">
-  <div id="paso"></div>
-  <div id="claves"><div id="codigo">····</div><div id="cajaQr" class="oculto"><canvas id="qr" width="37" height="37"></canvas><p id="qrTxt" class="suave"></p></div></div>
-  <div id="estado"></div>
-  <div id="gente" class="gente"></div>
+  <div id="izq"><div id="cajaQr" class="papel vacio"><canvas id="qr" width="37" height="37" role="img"></canvas></div><button class="pantalla oculto"></button></div>
+  <div id="lado">
+    <img class="logo" src="logo.webp" alt="Party&amp;GO">
+    <h1 id="esTit"></h1>
+    <div id="gente" class="gente"></div>
+    <p id="esCam"></p>
+    <div class="baja"><img src="icono.webp" alt=""><p><b></b><span></span></p>
+      <div class="tienda"><div class="papel"><canvas data-tienda="https://apps.apple.com/app/id6786815154" role="img" aria-label="App Store"></canvas></div><small>App Store</small></div>
+      <div class="tienda"><div class="papel"><canvas data-tienda="https://play.google.com/store/apps/details?id=dev.tmstudio.partygo" role="img" aria-label="Google Play"></canvas></div><small>Google Play</small></div></div>
+    <div id="esO"><i></i><span></span><i></i></div>
+    <p id="paso"></p>
+    <div id="codigo">····</div>
+    <p id="estado"></p>
+  </div>
 </section>
 
 <section id="juego" class="oculto">
-  <div id="cabecera"><div id="emoji">🎲</div><div id="titulo"></div><div id="reloj" class="oculto"></div></div>
+  <div id="cabecera">
+    <img class="marca" src="logo.webp" alt="Party&amp;GO">
+    <div id="cabMedio">
+      <div id="cabTit"><div id="emoji">🎲</div><div id="titulo"></div></div>
+      <div id="cabGente"><div id="pieGente" class="gente"></div><button class="pantalla oculto"></button></div>
+    </div>
+    <div id="reloj" class="oculto"></div>
+    <div id="unete" class="oculto"><div class="dice"><b id="unTit"></b><span id="unCod"></span></div><div class="papel"><canvas id="qrMini" role="img"></canvas></div></div>
+  </div>
   <div id="centro">
     <div id="portada" class="oculto"><img id="caratula" alt=""></div>
     <div id="tarjeta">
@@ -197,7 +275,7 @@
       <div id="ganador" class="oculto"></div>
       <div id="texto"></div>
       <div id="opciones" class="oculto"></div>
-      <div id="salaQr" class="oculto"><canvas id="qrSala"></canvas></div>
+      <div id="salaQr" class="oculto"><div class="papel"><canvas id="qrSala" role="img"></canvas></div><div id="salaTit"></div><div id="salaCod"></div><div id="salaSub"></div></div>
       <div id="sub" class="oculto"></div>
       <div id="pasos" class="oculto"></div>
     </div>
@@ -213,18 +291,8 @@
     </div>
     <div id="marcador" class="oculto"></div>
   </div>
-  <div id="pie"><span class="marca"><img src="logo.webp" alt="Party&amp;GO"><span id="pieCodigo"></span><span id="pieGente" class="gente"></span></span><button id="pantalla"></button></div>
 </section>
 
-<section id="movil" class="oculto">
-  <img src="logo.webp" alt="Party&amp;GO">
-  <h1 id="movTit"></h1>
-  <a class="boton" id="movAbre" href="#"></a>
-  <p id="movSub" class="suave"></p>
-  <div class="cod" id="movCod"></div>
-  <p><span id="movBaja" class="suave"></span><br><a href="https://apps.apple.com/app/id6786815154" id="tiendaA">App Store</a><span id="tiendaY"> · </span><a href="https://play.google.com/store/apps/details?id=dev.tmstudio.partygo" id="tiendaG">Google Play</a></p>
-  <p><a id="movTele" href="./"></a></p>
-</section>
 <div id="confeti"></div>
 
 <script>
@@ -250,176 +318,176 @@
   var MAS = {
  "es": {
   "secreto": "🤫 Es secreto: solo se ve en el móvil",
-  "escanea": "o escanea este código con el móvil",
   "sala": "Sala %s",
   "unete": "Se entra desde la app: «Unirse a una sala»",
   "fin": "¡Fin de la partida!",
   "ganan": "🏆 ¡Ganan %s!",
   "pasos": "Cómo se juega",
-  "abre": "Abrir Party&GO",
-  "mov": "Conectar con la tele",
-  "movsub": "Si no se abre sola: entra en Party&GO, toca «📺 Ver en TV» y escribe",
-  "baja": "¿No tienes la app?",
-  "esTele": "Esto es la tele"
+  "esc": "Escanea y a jugar",
+  "cam": "Apunta con la cámara del móvil: se abre la app y entras en la partida.",
+  "baja": ["Descarga Party&GO", "en App Store y Google Play"],
+  "falta": "¿Falta alguien? Que escanee el código.",
+  "unir": "Únete",
+  "o": "o"
  },
  "en": {
   "secreto": "🤫 It’s a secret: only on the phone",
-  "escanea": "or scan this code with your phone",
   "sala": "Room %s",
   "unete": "Get in from the app: “Join a room”",
   "fin": "Game over!",
   "ganan": "🏆 %s win!",
   "pasos": "How to play",
-  "abre": "Open Party&GO",
-  "mov": "Connect to the TV",
-  "movsub": "If it doesn’t open by itself: go to Party&GO, tap “📺 On TV” and enter",
-  "baja": "Don’t have the app?",
-  "esTele": "This is the TV"
+  "esc": "Scan and play",
+  "cam": "Point your phone’s camera at it: the app opens and you’re in the game.",
+  "baja": ["Get Party&GO", "on the App Store and Google Play"],
+  "falta": "Anyone missing? They can scan the code.",
+  "unir": "Join in",
+  "o": "or"
  },
  "fr": {
   "secreto": "🤫 C’est secret : seulement sur le téléphone",
-  "escanea": "ou scanne ce code avec ton téléphone",
   "sala": "Salle %s",
   "unete": "On entre depuis l’appli : « Rejoindre une salle »",
   "fin": "Partie terminée !",
   "ganan": "🏆 %s gagnent !",
   "pasos": "Comment jouer",
-  "abre": "Ouvrir Party&GO",
-  "mov": "Se connecter à la télé",
-  "movsub": "Si rien ne s’ouvre : va dans Party&GO, touche « 📺 Sur la télé » et saisis",
-  "baja": "Tu n’as pas l’appli ?",
-  "esTele": "Ceci est la télé"
+  "esc": "Scanne et joue",
+  "cam": "Vise-le avec l’appareil photo du téléphone : l’appli s’ouvre et tu rejoins la partie.",
+  "baja": ["Télécharge Party&GO", "sur l’App Store et Google Play"],
+  "falta": "Il manque quelqu’un ? Il suffit de scanner le code.",
+  "unir": "Rejoins-nous",
+  "o": "ou"
  },
  "de": {
   "secreto": "🤫 Geheim: nur auf dem Handy zu sehen",
-  "escanea": "oder scanne diesen Code mit dem Handy",
   "sala": "Raum %s",
   "unete": "Rein geht’s über die App: „Raum beitreten“",
   "fin": "Spiel vorbei!",
   "ganan": "🏆 %s gewinnen!",
   "pasos": "So wird gespielt",
-  "abre": "Party&GO öffnen",
-  "mov": "Mit dem Fernseher verbinden",
-  "movsub": "Falls sich nichts öffnet: Geh in Party&GO, tippe auf „📺 Im Fernsehen“ und gib ein",
-  "baja": "Noch keine App?",
-  "esTele": "Das ist der Fernseher"
+  "esc": "Scannen und losspielen",
+  "cam": "Richte die Handykamera darauf: Die App öffnet sich und du bist im Spiel.",
+  "baja": ["Hol dir Party&GO", "im App Store und bei Google Play"],
+  "falta": "Fehlt noch jemand? Einfach den Code scannen.",
+  "unir": "Mach mit",
+  "o": "oder"
  },
  "it": {
   "secreto": "🤫 È un segreto: si vede solo sul telefono",
-  "escanea": "oppure inquadra questo codice col telefono",
   "sala": "Stanza %s",
   "unete": "Si entra dall’app: «Unisciti a una stanza»",
   "fin": "Partita finita!",
   "ganan": "🏆 Vincono %s!",
   "pasos": "Come si gioca",
-  "abre": "Apri Party&GO",
-  "mov": "Collegati alla TV",
-  "movsub": "Se non si apre da sola: entra in Party&GO, tocca «📺 In TV» e scrivi",
-  "baja": "Non hai l’app?",
-  "esTele": "Questa è la TV"
+  "esc": "Inquadra e gioca",
+  "cam": "Inquadralo con la fotocamera del telefono: si apre l’app ed entri in partita.",
+  "baja": ["Scarica Party&GO", "su App Store e Google Play"],
+  "falta": "Manca qualcuno? Basta inquadrare il codice.",
+  "unir": "Unisciti",
+  "o": "oppure"
  },
  "pt": {
   "secreto": "🤫 É segredo: só se vê no telemóvel",
-  "escanea": "ou lê este código com o telemóvel",
   "sala": "Sala %s",
   "unete": "Entra-se pela app: «Entrar numa sala»",
   "fin": "Fim da partida!",
   "ganan": "🏆 Ganham %s!",
   "pasos": "Como se joga",
-  "abre": "Abrir Party&GO",
-  "mov": "Ligar à televisão",
-  "movsub": "Se não abrir sozinha: entra na Party&GO, toca em «📺 Ver na TV» e escreve",
-  "baja": "Não tens a app?",
-  "esTele": "Isto é a televisão"
+  "esc": "Lê o código e joga",
+  "cam": "Aponta a câmara do telemóvel: a app abre-se e entras na partida.",
+  "baja": ["Descarrega o Party&GO", "na App Store e no Google Play"],
+  "falta": "Falta alguém? Basta ler o código.",
+  "unir": "Junta-te",
+  "o": "ou"
  },
  "pt-BR": {
   "secreto": "🤫 É segredo: só aparece no celular",
-  "escanea": "ou leia este código com o celular",
   "sala": "Sala %s",
   "unete": "Entre pelo app: “Entrar em uma sala”",
   "fin": "Fim de jogo!",
   "ganan": "🏆 %s ganharam!",
   "pasos": "Como se joga",
-  "abre": "Abrir o Party&GO",
-  "mov": "Conectar à TV",
-  "movsub": "Se não abrir sozinho: entre no Party&GO, toque em “📺 Ver na TV” e digite",
-  "baja": "Não tem o app?",
-  "esTele": "Esta é a TV"
+  "esc": "Escaneie e jogue",
+  "cam": "Aponte a câmera do celular: o app abre e você entra na partida.",
+  "baja": ["Baixe o Party&GO", "na App Store e no Google Play"],
+  "falta": "Falta alguém? É só escanear o código.",
+  "unir": "Participe",
+  "o": "ou"
  },
  "nl": {
   "secreto": "🤫 Geheim: alleen op de telefoon te zien",
-  "escanea": "of scan deze code met je telefoon",
   "sala": "Kamer %s",
   "unete": "Meedoen kan via de app: ‘Deelnemen aan een kamer’",
   "fin": "Spel afgelopen!",
   "ganan": "🏆 %s winnen!",
   "pasos": "Zo speel je het",
-  "abre": "Party&GO openen",
-  "mov": "Verbinden met de tv",
-  "movsub": "Opent er niets? Ga naar Party&GO, tik op ‘📺 Op tv’ en typ",
-  "baja": "Heb je de app nog niet?",
-  "esTele": "Dit is de tv"
+  "esc": "Scan en speel",
+  "cam": "Richt de camera van je telefoon erop: de app gaat open en je doet mee.",
+  "baja": ["Download Party&GO", "in de App Store en op Google Play"],
+  "falta": "Mist er nog iemand? Scan gewoon de code.",
+  "unir": "Doe mee",
+  "o": "of"
  },
  "pl": {
   "secreto": "🤫 To tajemnica: widać tylko w telefonie",
-  "escanea": "albo zeskanuj ten kod telefonem",
   "sala": "Pokój %s",
   "unete": "Dołącza się w aplikacji: „Dołącz do pokoju”",
   "fin": "Koniec gry!",
   "ganan": "🏆 Wygrywają: %s!",
   "pasos": "Jak się gra",
-  "abre": "Otwórz Party&GO",
-  "mov": "Połącz z telewizorem",
-  "movsub": "Jeśli nic się nie otworzy: wejdź do Party&GO, dotknij „📺 Na TV” i wpisz",
-  "baja": "Nie masz aplikacji?",
-  "esTele": "To jest telewizor"
+  "esc": "Zeskanuj i graj",
+  "cam": "Skieruj na niego aparat telefonu: aplikacja się otworzy i dołączysz do gry.",
+  "baja": ["Pobierz Party&GO", "z App Store i Google Play"],
+  "falta": "Kogoś brakuje? Wystarczy zeskanować kod.",
+  "unir": "Dołącz",
+  "o": "lub"
  },
  "ca": {
   "secreto": "🤫 És secret: només es veu al mòbil",
-  "escanea": "o escaneja aquest codi amb el mòbil",
   "sala": "Sala %s",
   "unete": "S’hi entra des de l’app: «Unir-se a una sala»",
   "fin": "Fi de la partida!",
   "ganan": "🏆 Guanyen %s!",
   "pasos": "Com s’hi juga",
-  "abre": "Obre Party&GO",
-  "mov": "Connecta amb la tele",
-  "movsub": "Si no s’obre sola: entra a Party&GO, toca «📺 A la tele» i escriu",
-  "baja": "No tens l’app?",
-  "esTele": "Això és la tele"
+  "esc": "Escaneja i a jugar",
+  "cam": "Apunta-hi amb la càmera del mòbil: s’obre l’app i entres a la partida.",
+  "baja": ["Descarrega Party&GO", "a l’App Store i a Google Play"],
+  "falta": "Falta algú? Només cal escanejar el codi.",
+  "unir": "Uneix-t’hi",
+  "o": "o"
  },
  "nb": {
   "secreto": "🤫 Det er hemmelig: vises bare på telefonen",
-  "escanea": "eller skann denne koden med telefonen",
   "sala": "Rom %s",
   "unete": "Bli med fra appen: «Bli med i et rom»",
   "fin": "Spillet er slutt!",
   "ganan": "🏆 %s vinner!",
   "pasos": "Slik spiller dere",
-  "abre": "Åpne Party&GO",
-  "mov": "Koble til TV-en",
-  "movsub": "Hvis den ikke åpnes av seg selv: gå til Party&GO, trykk på «📺 Vis på TV» og skriv",
-  "baja": "Har du ikke appen?",
-  "esTele": "Dette er TV-en"
+  "esc": "Skann og spill",
+  "cam": "Pek telefonkameraet mot koden: Appen åpnes, og du er med i spillet.",
+  "baja": ["Last ned Party&GO", "i App Store og på Google Play"],
+  "falta": "Mangler noen? Bare skann koden.",
+  "unir": "Bli med",
+  "o": "eller"
  },
  "tr": {
   "secreto": "🤫 Bu bir sır: yalnızca telefonda görünür",
-  "escanea": "ya da bu kodu telefonunla tara",
   "sala": "Oda %s",
   "unete": "Uygulamadan katılın: «Odaya katıl»",
   "fin": "Oyun bitti!",
   "ganan": "🏆 Kazananlar: %s!",
   "pasos": "Nasıl oynanır",
-  "abre": "Party&GO’yu aç",
-  "mov": "Televizyona bağlan",
-  "movsub": "Kendiliğinden açılmazsa: Party&GO’ya gir, «📺 TV’de göster» düğmesine dokun ve şunu yaz",
-  "baja": "Uygulaman yok mu?",
-  "esTele": "Bu televizyon"
+  "esc": "Tara ve oyna",
+  "cam": "Telefonunun kamerasını koda doğrult: Uygulama açılır ve oyuna katılırsın.",
+  "baja": ["Party&GO’yu indir", "App Store ve Google Play’de"],
+  "falta": "Eksik biri mi var? Kodu tarasın.",
+  "unir": "Katıl",
+  "o": "ya da"
  }
 };
   Object.keys(MAS).forEach(function (l) { Object.keys(MAS[l]).forEach(function (k) { TEXTOS[l][k] = MAS[l][k]; }); });
 
-  var nav = navigator.language || 'es';
+  var nav = parametro('l') || navigator.language || 'es'; // ?l=de: para verla en otro idioma
   var lang = nav.indexOf('pt') === 0 ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : /^n[on]/i.test(nav) ? 'nb' : nav.slice(0, 2);
   function T() { return TEXTOS[lang] || TEXTOS.en; }
   function $(id) { return document.getElementById(id); }
@@ -430,46 +498,42 @@
   // Una foto de perfil vive en su móvil: aquí, la cara de siempre.
   function avatar(a) { return !a || /^photo:/.test(a) ? '🙂' : a; }
 
-  // ---------- El móvil que ha leído el QR (…/tv/?c=ABCD) ----------
-  // o el de una sala online (…/tv/?s=ABCD, 4.19): abre la app en la sala.
-  var deSala = parametro('s').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-  var cod = deSala || parametro('c').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-  if (cod.length >= 4) {
-    ver($('espera'), false); ver($('movil'), true);
-    document.documentElement.lang = lang;
-    $('movTit').textContent = deSala ? fmt(T().sala, cod) : '📺 ' + T().mov; $('movAbre').textContent = T().abre; $('movAbre').href = 'partygo://' + (deSala ? 'sala/' : 'tele/') + cod;
-    $('movSub').textContent = deSala ? T().unete : T().movsub; $('movCod').textContent = cod; $('movBaja').textContent = T().baja; $('movTele').textContent = T().esTele;
-    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent)) { ver($('tiendaG'), false); } else if (/Android/.test(navigator.userAgent)) { ver($('tiendaA'), false); }
-    ver($('tiendaY'), !/iPhone|iPad|Macintosh|Android/.test(navigator.userAgent));
-    return;
-  }
+  // Los QR de antes del 27 dic traían aquí al móvil (…/tv/?c=ABCD y …/tv/?s=ABCD): su página es ahora ../m/.
+  if (parametro('c') || parametro('s')) { location.replace('../m/' + location.search); return; }
 
-  // ---------- QR (versión 3, corrección M: hasta 42 letras) ----------
-  function qr(txt) {
-    var N = 29, DAT = 44, EC = 26, i, j, k, m = [], fijo = [], exp = [], log = [], x = 1;
+  // ---------- QR (corrección M: versión 3 hasta 42 letras y 4 hasta 62; `chico`: versión 4 con corrección L, hasta 78) ----------
+  function qr(txt, chico) {
+    var V4 = txt.length > 42, N = V4 || chico ? 33 : 29, B = V4 && !chico ? 2 : 1, DAT = chico ? 80 : V4 ? 32 : 44, EC = chico ? 20 : V4 ? 18 : 26, i, j, k, m = [], fijo = [], exp = [], log = [], x = 1;
     for (i = 0; i < 255; i++) { exp[i] = x; log[x] = i; x <<= 1; if (x & 256) x ^= 285; }
     function por(a, b) { return a && b ? exp[(log[a] + log[b]) % 255] : 0; }
     var bits = '0100' + ('0000000' + txt.length.toString(2)).slice(-8);
     for (i = 0; i < txt.length; i++) bits += ('0000000' + txt.charCodeAt(i).toString(2)).slice(-8);
     bits += '0000'; while (bits.length % 8) bits += '0';
     var d = []; for (i = 0; i < bits.length; i += 8) d.push(parseInt(bits.substr(i, 8), 2));
-    for (i = 0; d.length < DAT; i++) d.push(i % 2 ? 17 : 236);
+    for (i = 0; d.length < DAT * B; i++) d.push(i % 2 ? 17 : 236);
     var g = [1]; for (i = 0; i < EC; i++) { var h = []; for (j = 0; j <= g.length; j++) h[j] = (j < g.length ? por(g[j], exp[i]) : 0) ^ (j ? g[j - 1] : 0); g = h; } // g[k] = coef. de x^k
-    var r = []; for (i = 0; i < EC; i++) r.push(0);
-    for (i = 0; i < DAT; i++) { var f = d[i] ^ r.shift(); r.push(0); for (j = 0; j < EC; j++) r[j] ^= por(g[EC - 1 - j], f); }
-    var todo = d.concat(r), flujo = ''; for (i = 0; i < todo.length; i++) flujo += ('0000000' + todo[i].toString(2)).slice(-8);
+    // Cada bloque con su corrección; en el dibujo van mezclados: uno de cada bloque por turno.
+    var cor = [], todo = [], flujo = '', b;
+    for (b = 0; b < B; b++) {
+      var r = []; for (i = 0; i < EC; i++) r.push(0);
+      for (i = 0; i < DAT; i++) { var f = d[b * DAT + i] ^ r.shift(); r.push(0); for (j = 0; j < EC; j++) r[j] ^= por(g[EC - 1 - j], f); }
+      cor.push(r);
+    }
+    for (i = 0; i < DAT; i++) for (b = 0; b < B; b++) todo.push(d[b * DAT + i]);
+    for (i = 0; i < EC; i++) for (b = 0; b < B; b++) todo.push(cor[b][i]);
+    for (i = 0; i < todo.length; i++) flujo += ('0000000' + todo[i].toString(2)).slice(-8);
     flujo += '0000000';
     for (i = 0; i < N; i++) { m.push([]); fijo.push([]); for (j = 0; j < N; j++) { m[i].push(0); fijo[i].push(0); } }
     function p(f, c, v) { if (f >= 0 && c >= 0 && f < N && c < N) { m[f][c] = v ? 1 : 0; fijo[f][c] = 1; } }
     [[0, 0], [0, N - 7], [N - 7, 0]].forEach(function (o) {
       for (i = -1; i < 8; i++) for (j = -1; j < 8; j++) { var a = Math.max(Math.abs(i - 3), Math.abs(j - 3)); p(o[0] + i, o[1] + j, a !== 2 && a !== 4); }
     });
-    for (i = -2; i < 3; i++) for (j = -2; j < 3; j++) p(22 + i, 22 + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
+    for (i = -2; i < 3; i++) for (j = -2; j < 3; j++) p(N - 7 + i, N - 7 + j, Math.max(Math.abs(i), Math.abs(j)) !== 1);
     for (i = 8; i < N - 8; i++) { p(6, i, i % 2 === 0); p(i, 6, i % 2 === 0); }
     function formato(mas) {
-      var dat = mas, res = dat; for (i = 0; i < 10; i++) res = (res << 1) ^ ((res >> 9) * 1335); // M = 00
-      var b = ((dat << 10) | res) ^ 21522;
-      function bit(n) { return (b >> n) & 1; }
+      var dat = (chico ? 8 : 0) + mas, res = dat; for (i = 0; i < 10; i++) res = (res << 1) ^ ((res >> 9) * 1335); // M = 00, L = 01
+      var fm = ((dat << 10) | res) ^ 21522;
+      function bit(n) { return (fm >> n) & 1; }
       for (i = 0; i < 6; i++) p(i, 8, bit(i));
       p(7, 8, bit(6)); p(8, 8, bit(7)); p(8, 7, bit(8));
       for (i = 9; i < 15; i++) p(8, 14 - i, bit(i));
@@ -498,16 +562,39 @@
     mezcla(mejor); formato(mejor);
     return m;
   }
-  function lienzoQr(cv, enlace) {
-    var m = qr(enlace), z = 8, N = m.length + 8, x = cv.getContext('2d');
-    cv.width = cv.height = N * z; x.fillStyle = '#fff'; x.fillRect(0, 0, N * z, N * z); x.fillStyle = '#000';
-    for (var i = 0; i < m.length; i++) for (var j = 0; j < m.length; j++) if (m[i][j]) x.fillRect((j + 4) * z, (i + 4) * z, z, z);
+  // El QR en un lienzo de `lado` puntos: cada cuadrito, un número entero de píxeles de la pantalla (estirado, la cámara lo lee peor).
+  function lienzoQr(cv, enlace, lado, chico) {
+    var dpr = window.devicePixelRatio || 1, clave = enlace + '|' + Math.round(lado) + '|' + dpr;
+    if (cv.getAttribute('data-qr') === clave) return;
+    var m = qr(enlace, chico), N = m.length + 8, z = Math.max(2, Math.floor(lado * dpr / N)), x = cv.getContext('2d'), i, j;
+    cv.width = cv.height = N * z; cv.style.width = cv.style.height = N * z / dpr + 'px';
+    x.fillStyle = '#fff'; x.fillRect(0, 0, N * z, N * z); x.fillStyle = '#000';
+    for (i = 0; i < m.length; i++) for (j = 0; j < m.length; j++) if (m[i][j]) x.fillRect((j + 4) * z, (i + 4) * z, z, z);
+    cv.setAttribute('data-qr', clave);
+  }
+  // A dónde lleva: a la tele y, si hay sala, también a ella (la app entra en las dos).
+  var MOVIL = 'https://partygoapp.github.io/m/?';
+  function enlaceQr(sala) { return MOVIL + (sala ? 's=' + sala + (codigo ? '&c=' + codigo : '') : 'c=' + codigo); }
+  function forma() {
+    var a = innerWidth / innerHeight;
+    document.body.className = a <= 1.05 ? 'depie estrecha' : a < 1.55 ? 'estrecha' : '';
   }
   function pintaQr() {
-    if (!codigo) { ver($('cajaQr'), false); return; }
-    lienzoQr($('qr'), 'https://partygoapp.github.io/tv/?c=' + codigo);
-    $('qrTxt').textContent = T().escanea;
-    ver($('cajaQr'), true);
+    var cv = $('qr'), ancho = innerWidth, alto = innerHeight, lado = ancho > alto ? Math.min(alto * 0.7, ancho * 0.41) : Math.min(ancho * 0.74, alto * 0.42);
+    $('cajaQr').className = 'papel' + (codigo ? '' : ' vacio');
+    if (codigo) { lienzoQr(cv, enlaceQr(''), lado); cv.setAttribute('aria-label', T().esc + ' · ' + codigo); }
+    else { cv.removeAttribute('data-qr'); cv.width = cv.height = 37; cv.style.width = cv.style.height = lado + 'px'; }
+  }
+  // La letra de la derecha, la más grande con la que cabe todo (cada idioma ocupa lo suyo).
+  function encaja() {
+    var l = $('lado'), e = $('espera'), hay = e.clientHeight - 2 * parseFloat(getComputedStyle(e).paddingTop), i;
+    if (document.body.className.indexOf('depie') >= 0) hay -= $('cajaQr').offsetHeight + innerHeight * 0.04;
+    var chicos = l.querySelectorAll('canvas[data-tienda]'), tx = l.querySelector('.baja > p');
+    [].forEach.call(chicos, function (c) { c.style.width = c.style.height = '4em'; });
+    l.style.maxHeight = 'none';
+    for (i = 4.3; i > 1.8; i -= 0.1) { l.style.fontSize = i + 'vmin'; if (l.scrollHeight <= hay && l.scrollWidth <= l.clientWidth + 1 && tx.scrollWidth <= tx.clientWidth + 1) break; }
+    l.style.maxHeight = '';
+    [].forEach.call(chicos, function (c) { c.removeAttribute('data-qr'); lienzoQr(c, c.getAttribute('data-tienda'), 4 * parseFloat(getComputedStyle(l).fontSize), true); });
   }
 
   // ---------- Conexión ----------
@@ -516,27 +603,46 @@
   var ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
   try { var g0 = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g0) { codigo = g0.c; llave = g0.k; } } catch (e) {}
 
-  function pintaEspera(msg) {
-    ver($('espera'), true); ver($('juego'), false); document.body.style.background = '';
+  function pintaEspera(msg, mal) {
+    ver($('espera'), true); ver($('juego'), false); document.body.style.background = ''; forma();
     confeti(false); antes = null; sinBingo(); clearInterval(reloj);
-    $('paso').innerHTML = T().paso;
+    document.documentElement.lang = lang;
+    var hay = !!(gente && gente.length), t = T();
+    $('espera').className = (hay ? 'conGente' : '') + (mal ? ' sinRed' : '');
+    $('esTit').textContent = hay ? textoUnido() : t.esc;
+    $('esCam').textContent = hay ? t.falta : t.cam;
+    $('paso').innerHTML = t.paso; ver($('paso'), !hay);
+    $('esO').getElementsByTagName('span')[0].textContent = t.o; ver($('esO'), !hay);
+    var baja = $('lado').querySelector('.baja > p'); baja.firstChild.textContent = t.baja[0]; baja.lastChild.textContent = t.baja[1];
     $('codigo').textContent = codigo || '····';
-    $('estado').textContent = msg || '';
-    pintaQr(); pintaGente();
+    $('estado').textContent = msg || ''; ver($('estado'), !!msg);
+    pintaQr(); pintaGente(); botones(); encaja();
   }
   function enJuego() { return !$('juego').classList.contains('oculto'); }
   function textoUnido() { return gente && gente[manda] && T().elige ? fmt(T().elige, gente[manda]) : T().unido; }
 
-  // Quién está conectado (tv_gente): en la espera, debajo del código; en partida, en el pie.
+  // Quién está conectado (tv_gente): en la espera, debajo del título; en partida, debajo del nombre del juego.
   function pintaGente() {
-    ['gente', 'pieGente'].forEach(function (id) {
-      var caja = $(id); vacia(caja);
-      (gente || []).forEach(function (n, i) { pon(caja, 'span', '', (i === manda ? '👑 ' : '📱 ') + n); });
+    [['gente', 12], ['pieGente', innerWidth > 1.55 * innerHeight ? 5 : 3]].forEach(function (x) {
+      var caja = $(x[0]), l = gente || [], tope = l.length === x[1] + 1 ? l.length : x[1]; vacia(caja);
+      l.slice(0, tope).forEach(function (n, i) { pon(caja, 'span', '', (i === manda ? '👑 ' : '📱 ') + n); });
+      if (l.length > tope) pon(caja, 'span', '', '+' + (l.length - tope));
+      ver(caja, l.length > 0);
     });
+  }
+  // «Pantalla completa»: solo si se puede y todavía no lo está.
+  function botones() {
+    var d = document, puede = d.fullscreenEnabled || d.webkitFullscreenEnabled, ya = d.fullscreenElement || d.webkitFullscreenElement;
+    [].forEach.call(d.querySelectorAll('.pantalla'), function (b) { b.textContent = T().pantalla; ver(b, !!puede && !ya); });
+  }
+  // El QR pequeño de arriba, con la partida en marcha: a la sala si la hay; si no, a la tele.
+  function pintaUnete(sala, si) {
+    si = si && !!(sala || codigo); ver($('unete'), si); if (!si) return;
+    $('unTit').textContent = T().unir; $('unCod').textContent = fmt(sala ? T().sala : T().codigo, sala || codigo);
+    lienzoQr($('qrMini'), enlaceQr(sala), Math.min(innerHeight * 0.16, innerWidth * 0.2)); $('qrMini').setAttribute('aria-label', T().esc);
   }
 
   function conectar() {
-    $('estado').textContent = T().conectando;
     ws = new WebSocket(RELE);
     ws.onopen = function () { reintento = 0; ws.send(JSON.stringify(codigo && llave ? { t: 'tv_abrir', c: codigo, k: llave } : { t: 'tv_abrir' })); };
     ws.onmessage = function (ev) {
@@ -544,27 +650,27 @@
       if (m.t === 'tv_codigo') {
         codigo = m.c; llave = m.k;
         try { sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave })); } catch (e) {}
-        if (!enJuego()) pintaEspera(T().esperando);
+        if (!enJuego()) pintaEspera(); else if (visto) pinta(visto, 0);
       } else if (m.t === 'tv_gente') {
         gente = Array.isArray(m.g) ? m.g.map(function (x) { return String(x).slice(0, 24); }) : [];
         manda = typeof m.a === 'number' ? m.a : 0;
-        if (!gente.length) pintaEspera(T().esperando); // se fue el último: fuera del modo partida, vuelve el código
-        else if (!enJuego()) pintaEspera(textoUnido());
+        if (!gente.length || !enJuego()) pintaEspera(); // si se fue el último, fuera del modo partida: vuelve el QR grande
         else pintaGente();
       } else if (m.t === 'tv_movil') {
         if (gente === null) pintaEspera(T().unido); // relé antiguo
       } else if (m.t === 'tv_ver') {
-        if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera(textoUnido());
+        if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera();
       } else if (m.t === 'tv_suelta') {
-        pintaEspera(gente && gente.length ? textoUnido() : T().esperando);
+        pintaEspera();
       } else if (m.t === 'tv_caducada') {
         try { sessionStorage.removeItem('pgtv'); } catch (e) {}
-        codigo = llave = null; gente = []; pintaEspera(T().caducada);
+        codigo = llave = null; gente = []; pintaEspera(T().conectando);
+        ws.send(JSON.stringify({ t: 'tv_abrir' })); // la tele se quedó encendida horas: otro código, sin tocar nada
       }
     };
     ws.onclose = function () {
       ws = null;
-      if (!enJuego()) pintaEspera(T().sinRed); // en partida sigue viéndose lo último mientras vuelve
+      if (!enJuego()) pintaEspera(T().sinRed, true); // en partida sigue viéndose lo último mientras vuelve
       setTimeout(conectar, Math.min(15000, 1000 * Math.pow(2, reintento++)));
     };
   }
@@ -590,7 +696,7 @@
     el.style.overflowWrap = el.style.wordWrap = ''; // ni con la letra más pequeña: ahora sí, que se parta
     for (i = 7; i >= 3 && !cabe(); i -= 0.6) ga.style.fontSize = i + 'vh';
   }
-  var tope = 22, antes = null, puntos = {}, juegoVisto = '', salaVista = '';
+  var tope = 22, antes = null, puntos = {}, juegoVisto = '', visto = null;
 
   // Las carátulas: c/<idioma>/<juego>.webp, una carpeta por idioma (trabajo/caratulas_4_18/tele.py). Brasil usa las de Portugal
   // menos las dos que cambian de título. Un idioma sin carpeta, las inglesas; si falta una, no sale nada.
@@ -796,7 +902,7 @@
   function marca(x, si) { pon(x, 'i', si ? 'marca-si' : 'marca-no', si ? '' : '×'); }
 
   function pinta(s, edad) {
-    edad = edad || 0;
+    edad = edad || 0; visto = s; forma();
     if (s.lang && TEXTOS[s.lang]) lang = s.lang;
     document.documentElement.lang = lang;
     ver($('espera'), false); ver($('juego'), true);
@@ -804,9 +910,7 @@
     if (juegoVisto !== s.j) { puntos = {}; juegoVisto = s.j; }
     $('emoji').textContent = s.e || '🎲';
     $('titulo').textContent = s.ti || '';
-    $('pieCodigo').textContent = fmt(T().codigo, codigo || '');
-    pintaGente();
-    $('pantalla').textContent = T().pantalla;
+    pintaGente(); botones();
 
     var preparando = /^⚙️/.test(s.tx || '') || (s.pasos && s.pasos.length), hayOp = Array.isArray(s.op) && s.op.length > 0;
     // Un juego con secretos y nada destapado todavía: antes salía la tarjeta vacía.
@@ -815,24 +919,30 @@
     var enSala = !!s.sala && !s.fin;
     var texto = s.tx || (secreto ? T().secreto : enSala ? fmt(T().sala, s.sala) : s.fin && !s.gan ? T().fin : '');
     tope = secreto || preparando || s.fin ? 7 : 22;
-    $('juego').className = s.fin ? 'fin' : '';
-    var conBingo = !!(s.bg && s.bg.t && !s.fin);
-    portada(s.j, !conBingo && (preparando || secreto || enSala));
+    var conBingo = !!(s.bg && s.bg.t && !s.fin), sala = s.sala && /^[A-Z0-9]{4,6}$/.test(s.sala) ? s.sala : '';
+    var conQr = enSala && !!sala && !s.tx && !conBingo; // esperando gente: el QR de la sala, en grande
+    $('juego').className = ''; document.body.className += conQr ? ' sala' : s.fin ? ' fin' : '';
+    if (conQr) texto = '';
+    portada(s.j, !conBingo && (preparando || secreto || conQr));
     ver($('bingo'), conBingo);
     if (!conBingo) sinBingo();
-    var enlace = 'https://partygoapp.github.io/tv/?s=' + s.sala, conQr = enSala && !s.tx && !conBingo && /^[A-Z0-9]{4,6}$/.test(s.sala);
-    ver($('salaQr'), conQr); if (conQr) { if (salaVista !== s.sala) lienzoQr($('qrSala'), enlace); salaVista = s.sala; }
+    ver($('salaQr'), conQr); pintaUnete(sala, !conQr);
+    if (conQr) { $('salaTit').textContent = T().esc; $('salaCod').textContent = fmt(T().sala, sala); 
+      var ss = $('salaSub'); vacia(ss); ss.className = s.sub ? '' : 'descarga';
+      if (s.sub) ss.textContent = s.sub; else { pon(ss, 'img').src = 'icono.webp'; var dd = pon(ss, 'div'); pon(dd, 'b', '', T().baja[0]); pon(dd, 'span', '', T().baja[1]); }
+    }
 
     var turno = $('turno'), gan = $('ganador'), sub = $('sub');
     ver(turno, !!s.tu); turno.textContent = s.tu ? fmt(T().turno, s.tu) : '';
     ver(gan, !!s.gan); gan.textContent = s.gan ? fmt(s.gv ? T().ganan : T().gana, s.gan) : '';
     $('texto').textContent = texto;
-    var subTxt = s.sub || (enSala && !s.tx ? T().unete + (/^[A-Z0-9]{4,6}$/.test(s.sala) ? '\n' + T().escanea : '') : '');
+    var subTxt = conQr ? '' : s.sub || (enSala && !s.tx ? T().unete : '');
     ver(sub, !!subTxt); sub.textContent = subTxt;
     var clave = s.j + '|' + texto + '|' + (s.gan || '');
     if (clave !== antes) { var tj = $('tarjeta'); tj.className = ''; void tj.offsetWidth; tj.className = 'nueva'; antes = clave; }
     ver($('tarjeta'), !conBingo);
 
+    if (conQr) hayOp = false;
     var op = $('opciones'); vacia(op);
     if (hayOp) s.op.slice(0, 8).forEach(function (o, i) {
       var d = pon(op, 'div', s.ok === i ? 'buena' : ''); pon(d, 'b', '', 'ABCDEFGH'.charAt(i)); pon(d, 'span', '', String(o));
@@ -851,7 +961,7 @@
     if (filas.length) {
       if (!s.fin && conPuntos) pon(mk, 'h2', '', T().marcador);
       // 12 personas también caben: la letra encoge con la gente.
-      mk.style.fontSize = Math.min(3.8, (s.fin || !conPuntos ? 70 : 64) / filas.length / 2.15) + 'vh';
+      mk.style.fontSize = (innerWidth > 1.05 * innerHeight ? Math.min(3.8, (s.fin || !conPuntos ? 70 : 64) / filas.length / 2.15) : Math.min(2.4, 27 / Math.ceil(filas.length / 2 + 0.5) / 2.15)) + 'vh';
       filas.forEach(function (j) {
         var f = pon(mk, 'div', 'fila' + (j.n && j.n === s.tu ? ' yo' : '') + (s.fin && j.q === 1 ? ' oro' : ''));
         pon(f, 'span', 'av', s.fin && j.q >= 1 && j.q <= 3 ? '🥇🥈🥉'.substr((j.q - 1) * 2, 2) : avatar(j.a)); pon(f, 'span', 'n', j.n || '');
@@ -883,16 +993,34 @@
       tic(); reloj = setInterval(tic, 250);
     } else r.className = 'oculto';
 
-    if (!conBingo) requestAnimationFrame(ajusta);
+    if (conQr) ajustaSala(sala); else if (!conBingo) requestAnimationFrame(ajusta);
+  }
+  // La tarjeta de la sala: primero la letra; el QR, con todo lo que sobre.
+  function ajustaSala(sala) {
+    var caja = $('tarjeta'), q = $('salaQr'), cv = $('qrSala'), i, h, w = caja.clientWidth * 0.92;
+    for (i = 4.8; i >= 3; i -= 0.2) {
+      q.style.fontSize = i + 'vh'; cv.style.width = cv.style.height = '10px';
+      h = caja.clientHeight - (q.offsetHeight - 10) - innerHeight * 0.075;
+      if (h >= Math.min(w, innerHeight * 0.44)) break;
+    }
+    cv.removeAttribute('data-qr'); lienzoQr(cv, enlaceQr(sala), Math.min(w, h)); cv.setAttribute('aria-label', T().esc + ' · ' + sala);
   }
 
-  $('pantalla').onclick = function () { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { var p = f.call(d); if (p && p['catch']) p['catch'](function () {}); } };
-  addEventListener('resize', function () { if (bg) { if (prueba) medidaPrueba(); if (!bgPide) bgCuadro(); } else if (enJuego()) requestAnimationFrame(ajusta); });
+  function aPantallaCompleta() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { var p = f.call(d); if (p && p['catch']) p['catch'](function () {}); } }
+  [].forEach.call(document.querySelectorAll('.pantalla'), function (b) { b.onclick = aPantallaCompleta; });
+  document.addEventListener('fullscreenchange', botones); document.addEventListener('webkitfullscreenchange', botones);
+  addEventListener('resize', function () {
+    if (!enJuego()) { forma(); pintaQr(); pintaGente(); encaja(); return; }
+    var c = document.body.className; forma(); document.body.className += (/(^| )(sala|fin)( |$)/.exec(c) || ['']).slice(0, 1)[0];
+    pintaGente(); var s = visto && visto.sala && /^[A-Z0-9]{4,6}$/.test(visto.sala) ? visto.sala : '', grande = !$('salaQr').classList.contains('oculto');
+    pintaUnete(s, !grande);
+    if (bg) { if (prueba) medidaPrueba(); if (!bgPide) bgCuadro(); } else if (grande) ajustaSala(s); else requestAnimationFrame(ajusta);
+  });
   // Que la tele no se apague durante la fiesta (donde el navegador lo permita).
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request('screen')['catch'](function () {}); }
   despierta(); document.addEventListener('visibilitychange', function () { if (!document.hidden) despierta(); });
 
-  pintaEspera();
+  pintaEspera(T().conectando);
   conectar();
 })();
 </script>

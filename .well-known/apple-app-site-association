@@ -1,0 +1,12 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["62L3W95J28.dev.tmstudio.PartyGo"],
+        "components": [
+          { "/": "/m/*", "comment": "El QR de la tele y el de las salas" }
+        ]
+      }
+    ]
+  }
+}

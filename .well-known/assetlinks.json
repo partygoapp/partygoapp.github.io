@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "dev.tmstudio.partygo",
+      "sha256_cert_fingerprints": [
+        "3B:25:E9:47:B2:4B:14:98:D7:94:3B:2A:0D:02:0C:21:66:85:44:19:44:C2:A2:3F:71:4F:5E:26:A9:68:F1:4E",
+        "2F:D1:26:BB:BD:DB:71:FB:6D:B2:45:AE:2F:73:28:C6:60:26:6E:00:22:B9:CC:48:29:05:DC:73:C5:E9:24:68"
+      ]
+    }
+  }
+]
