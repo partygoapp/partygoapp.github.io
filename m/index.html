@@ -234,8 +234,9 @@
   var PLAY = play.href + '&referrer=' + encodeURIComponent('utm_source=tele&utm_medium=qr&utm_content=' + (SALA ? 'sala-' + SALA + (TELE ? '-' + TELE : '') : 'tele-' + TELE));
   play.href = PLAY; ver(play, !iphone); ver(apple, !android);
 
-  // Android: `intent:` abre la app si está y, si no (o si el navegador no deja abrirla sin tocar nada), va a `si_no`.
-  function intento(si_no) { return 'intent://' + DESTINO + '#Intent;scheme=partygo;package=dev.tmstudio.partygo;S.browser_fallback_url=' + encodeURIComponent(si_no) + ';end'; }
+  // Android: `intent:` abre la app si está y, si no (o si el navegador no deja abrirla sin tocar nada), va a `si_no`. Sin `package=`: así
+  // la abre también la versión de pruebas, que se llama de otra manera (27 dic: en el S24 mandaba a Google Play teniendo la app puesta).
+  function intento(si_no) { return 'intent://' + DESTINO + '#Intent;scheme=partygo;S.browser_fallback_url=' + encodeURIComponent(si_no) + ';end'; }
   $('tengo').href = $('abre').href = android ? intento(PLAY) : 'partygo://' + DESTINO;
   if (android && !parametro('x')) {
     ver($('instala'), false); ver($('abriendo'), true);
