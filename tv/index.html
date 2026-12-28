@@ -30,7 +30,8 @@
   #cajaQr.vacio canvas { visibility: hidden; }
   .sinRed #cajaQr { opacity: .22; }
   #lado { flex: 1 1 0; min-width: 0; max-height: 100%; margin-left: 5vw; font-size: 3.8vmin; }
-  #lado .logo { display: block; height: 4em; max-width: 100%; object-fit: contain; object-position: left center; }
+  #cima { display: flex; align-items: flex-start; justify-content: space-between; }
+  #lado .logo { display: block; flex: 0 1 auto; min-width: 0; height: 4em; max-width: 100%; object-fit: contain; object-position: left center; }
   #esTit { font-size: 2.5em; font-weight: 900; line-height: 1.08; margin-top: .3em; overflow-wrap: break-word; word-wrap: break-word; }
   .conGente #esTit { font-size: 1.75em; }
   #esCam { font-size: 1.16em; font-weight: 600; line-height: 1.3; margin-top: .5em; color: rgba(255,255,255,.88); }
@@ -56,13 +57,49 @@
   #gente { margin: .35em 0 .2em; font-size: 1.12em; }
   #gente.muchos { font-size: .94em; }
   .sinGente #dentro { display: none; }
-  #izq .pantalla { position: absolute; top: 100%; left: 50%; margin-top: 3vh; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+  #izqPie { position: absolute; top: 100%; left: 50%; display: flex; align-items: center; margin-top: 3vh; -webkit-transform: translateX(-50%); transform: translateX(-50%); }
+  #izqPie .lengua { display: none; margin: 0 1vw 0 0; font-size: 2.6vmin; }
   .gente { display: flex; flex-wrap: wrap; }
   .gente span { background: rgba(255,255,255,.12); border: 1px solid rgba(255,255,255,.2); border-radius: 99px; padding: .25em .8em; margin: 0 .5em .4em 0; font-weight: 700; white-space: nowrap; }
   .gente span.llega { animation: entra .35s ease-out; }
   .gente span.fuera, #marcador .fuera, #bgGente .fuera { opacity: .55; }
   .gente small, .fila small { font-size: .74em; font-weight: 600; margin-left: .5em; }
   @keyframes entra { from { opacity: 0; transform: scale(.7); } to { opacity: 1; transform: none; } }
+
+  /* El idioma (28 dic 2026). La primera vez que se abre en una tele se elige al lado del QR, que no se tapa; después, con el botón de la
+     bandera. En partida ese botón solo asoma cuando alguien mueve el ratón, toca la pantalla o pulsa una tecla, y la lista sale encima. */
+  .bandera { flex: none; display: block; width: 1.5em; height: 1em; border-radius: .16em; overflow: hidden; box-shadow: 0 0 0 .06em rgba(0,0,0,.28); }
+  .bandera svg { display: block; width: 100%; height: 100%; }
+  .lengua { flex: none; display: flex; align-items: center; margin-left: 1em; padding: .42em .7em .42em .55em; border: .1em solid rgba(255,255,255,.34); border-radius: .6em; background: rgba(0,0,0,.28); color: #fff;
+    font: inherit; font-weight: 700; line-height: 1.2; white-space: nowrap; cursor: pointer; }
+  .lengua .bandera { margin-right: .5em; }
+  .lengua:after { content: ''; width: .42em; height: .42em; margin: -.2em .1em 0 .65em; border: solid; border-width: 0 .13em .13em 0; -webkit-transform: rotate(45deg); transform: rotate(45deg); }
+  .lengua:focus { outline: none; border-color: #FFC93C; background: #FFC93C; color: #1B1500; }
+  #lenguaJuego { position: fixed; z-index: 6; right: 3.6vw; bottom: 3vh; font-size: 3.2vmin; background: #1B1330; box-shadow: 0 1vh 4vh rgba(0,0,0,.55); }
+  #lenguaJuego:focus { background: #FFC93C; }
+  .eligiendo #lado { display: none; }
+  #idiomas { flex: 1 1 0; min-width: 0; margin-left: 5vw; font-size: 3.4vmin; }
+  #idiomas .logo { display: block; height: 3.2em; max-width: 60%; margin-bottom: .5em; object-fit: contain; object-position: left center; }
+  #capa #idiomas .logo, .estrecha #idiomas .logo { display: none; }
+  #idCab { display: flex; align-items: flex-start; justify-content: space-between; }
+  #idCab h2 { font-size: 1.9em; font-weight: 900; line-height: 1.1; }
+  #idOtro { font-size: 1.12em; font-weight: 600; line-height: 1.25; margin-top: .2em; color: rgba(255,255,255,.8); }
+  #idCierra { flex: none; width: 2em; height: 2em; margin-left: .8em; border: .1em solid rgba(255,255,255,.34); border-radius: 50%; background: rgba(0,0,0,.28); color: #fff; font: inherit; font-weight: 900; line-height: 1; cursor: pointer; }
+  #idLista { display: flex; flex-wrap: wrap; justify-content: space-between; margin-top: .9em; }
+  #idLista button { display: flex; align-items: center; width: 48.6%; margin-bottom: .52em; padding: .52em .6em; border: .14em solid rgba(255,255,255,.12); border-radius: .7em; background: rgba(255,255,255,.12); color: #fff;
+    font: inherit; font-weight: 800; line-height: 1.25; text-align: left; cursor: pointer; }
+  #idLista .bandera { width: 1.95em; height: 1.3em; margin-right: .65em; }
+  #idLista .nom { flex: 1 1 0; min-width: 0; overflow: hidden; white-space: nowrap; }
+  .estrecha #idLista .nom { white-space: normal; } /* «Português (Brasil)», en dos líneas antes que todos más pequeños */
+  #idLista .marca-si { margin: -.1em .3em 0 .5em; font-size: 1.7em; visibility: hidden; }
+  #idLista .si { border-color: #FFC93C; }
+  #idLista .si .marca-si { visibility: visible; color: #FFC93C; }
+  #idLista button:hover { background: rgba(255,255,255,.24); }
+  #idLista button:focus, #idCierra:focus { outline: none; border-color: #FFC93C; background: #fff; color: #1B1500; }
+  #idLista .si:focus .marca-si { color: #1B1500; }
+  #idNota { font-size: .84em; font-weight: 600; line-height: 1.3; margin-top: .4em; color: rgba(255,255,255,.78); }
+  #capa { position: fixed; z-index: 8; top: 0; left: 0; width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; background: rgba(8,6,14,.84); }
+  #capa #idiomas { flex: 0 1 auto; width: 62vw; margin: 0; padding: 1.1em 1.2em .9em; border-radius: 1em; background: #2C1B52; box-shadow: 0 2vh 8vh rgba(0,0,0,.6); }
 
   /* Pantalla de juego */
   #juego { height: 100%; display: flex; flex-direction: column; padding: 3vh 3.6vw; }
@@ -229,6 +266,8 @@
   .estrecha #avisos { font-size: 2.7vw; }
   .estrecha #avisos.espera { font-size: 3.4vw; }
   .estrecha #lado .logo { display: none; } /* ya está el icono: ese sitio, para la letra */
+  .estrecha #cima { display: none; }
+  .estrecha #izqPie .lengua { display: flex; }
   .estrecha #lado h1 { margin-top: 0; }
   .estrecha .baja { flex-wrap: wrap; }
   .estrecha .baja > p { flex: 1 1 60%; }
@@ -243,10 +282,14 @@
   .estrecha.sala #marcador { width: auto; }
   .estrecha.fin #marcador { width: 42vw; }
   /* De pie (una tableta, un monitor girado): uno encima de otro */
-  .depie #espera { flex-direction: column; }
-  .depie #izq .pantalla { display: none; }
-  .depie #lado { flex: 0 1 auto; width: 100%; margin: 4vh 0 0; text-align: center; }
-  .depie #lado .logo { margin: 0 auto; object-position: center; }
+  .depie #espera { flex-direction: column; padding-top: 2.6vh; padding-bottom: 2.6vh; }
+  .depie #izqPie { display: none; }
+  .depie #lado { flex: 0 1 auto; width: 100%; margin: 2vh 0 0; text-align: center; }
+  .depie #cima { display: flex; justify-content: center; }
+  .depie #cima .lengua { margin: 0; padding-top: .28em; padding-bottom: .28em; }
+  .depie #lado h1 { margin-top: .16em; }
+  .depie #idiomas { flex: 0 1 auto; width: 100%; margin: 2vh 0 0; }
+  .depie #capa #idiomas { width: 88vw; }
   .depie #lado .gente { justify-content: center; }
   .depie #avisos { font-size: 3.4vw; }
   .depie #avisos.espera { top: auto; bottom: 2vh; font-size: 4.4vw; }
@@ -276,9 +319,9 @@
 </head>
 <body>
 <section id="espera">
-  <div id="izq"><div id="cajaQr" class="papel vacio"><canvas id="qr" width="37" height="37" role="img"></canvas></div><button class="pantalla oculto"></button></div>
+  <div id="izq"><div id="cajaQr" class="papel vacio"><canvas id="qr" width="37" height="37" role="img"></canvas></div><div id="izqPie"><button class="lengua" type="button"></button><button class="pantalla oculto"></button></div></div>
   <div id="lado">
-    <img class="logo" src="logo.webp" alt="Party&amp;GO">
+    <div id="cima"><img class="logo" src="logo.webp" alt="Party&amp;GO"><button class="lengua" type="button"></button></div>
     <h1 id="esTit"></h1>
     <p id="dentro"></p>
     <div id="gente" class="gente"></div>
@@ -291,6 +334,9 @@
     <div id="codigo">····</div>
     <p id="estado"></p>
   </div>
+  <div id="idiomas" class="oculto" role="dialog" aria-labelledby="idTit"><img class="logo" src="logo.webp" alt="Party&amp;GO"><div id="idCab"><div><h2 id="idTit"></h2><p id="idOtro" lang="en"></p></div><button id="idCierra" type="button">×</button></div>
+    <div id="idLista"></div>
+    <p id="idNota"></p></div>
 </section>
 
 <section id="juego" class="oculto">
@@ -328,6 +374,8 @@
   </div>
 </section>
 
+<button id="lenguaJuego" class="lengua oculto" type="button"></button>
+<div id="capa" class="oculto"></div>
 <div id="confeti"></div>
 <div id="avisos" role="status" aria-live="polite"></div>
 
@@ -583,9 +631,32 @@
 };
   Object.keys(MAS).forEach(function (l) { Object.keys(MAS[l]).forEach(function (k) { TEXTOS[l][k] = MAS[l][k]; }); });
 
-  var nav = parametro('l') || navigator.language || 'es'; // ?l=de: para verla en otro idioma
-  var lang = nav.indexOf('pt') === 0 ? (/BR/i.test(nav) ? 'pt-BR' : 'pt') : /^n[on]/i.test(nav) ? 'nb' : nav.slice(0, 2);
-  function T() { return TEXTOS[lang] || TEXTOS.en; }
+  // ---------- El idioma ----------
+  // Manda el que se elige aquí (se queda guardado en la tele) o el de `?l=de`. Sin elegir: el de la app que lleva la partida y, sin nadie, el
+  // del navegador. Las cartas las manda el móvil y salen siempre en el idioma de su app. Cada uno: su nombre, su bandera y sus tres textos.
+  var LENGUAS = {
+    es: ['Español', 'Elige el idioma', 'Las cartas salen en el idioma que tenga la app en el móvil.', 'Cerrar', '<path fill="#c60b1e" d="M0 0h30v20H0z"/><path fill="#ffc400" d="M0 5h30v10H0z"/>'],
+    en: ['English', 'Choose your language', 'Cards appear in the language the app uses on the phone.', 'Close', '<path fill="#012169" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="4" d="M0 0l30 20M30 0L0 20"/><path stroke="#c8102e" stroke-width="1.8" d="M0 0l30 20M30 0L0 20"/><path stroke="#fff" stroke-width="6.6" d="M15 0v20M0 10h30"/><path stroke="#c8102e" stroke-width="3.8" d="M15 0v20M0 10h30"/>'],
+    fr: ['Français', 'Choisis la langue', 'Les cartes s’affichent dans la langue de l’appli sur le téléphone.', 'Fermer', '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#0055a4" d="M0 0h10v20H0z"/><path fill="#ef4135" d="M20 0h10v20H20z"/>'],
+    de: ['Deutsch', 'Wähle deine Sprache', 'Die Karten erscheinen in der Sprache der App auf dem Handy.', 'Schließen', '<path d="M0 0h30v7H0z"/><path fill="#d00" d="M0 6.67h30v7H0z"/><path fill="#ffce00" d="M0 13.33h30V20H0z"/>'],
+    it: ['Italiano', 'Scegli la lingua', 'Le carte appaiono nella lingua dell’app sul telefono.', 'Chiudi', '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#009246" d="M0 0h10v20H0z"/><path fill="#ce2b37" d="M20 0h10v20H20z"/>'],
+    pt: ['Português', 'Escolhe o idioma', 'As cartas aparecem no idioma da app no telemóvel.', 'Fechar', '<path fill="#f00" d="M0 0h30v20H0z"/><path fill="#060" d="M0 0h12v20H0z"/><circle cx="12" cy="10" r="4.4" fill="#fc0"/><path fill="#fff" stroke="#d00" stroke-width="1.1" d="M9.9 7.6h4.2v3.1a2.1 2.1 0 0 1-4.2 0z"/>'],
+    'pt-BR': ['Português (Brasil)', 'Escolha o idioma', 'As cartas aparecem no idioma do app no celular.', 'Fechar', '<path fill="#009b3a" d="M0 0h30v20H0z"/><path fill="#fedf00" d="M15 1.8L27.6 10 15 18.2 2.4 10z"/><circle cx="15" cy="10" r="4.3" fill="#002776"/><path fill="none" stroke="#fff" stroke-width="1" d="M10.9 9.2q4.6-.9 8 2.4"/>'],
+    nl: ['Nederlands', 'Kies je taal', 'De kaarten verschijnen in de taal van de app op de telefoon.', 'Sluiten', '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#ae1c28" d="M0 0h30v6.67H0z"/><path fill="#21468b" d="M0 13.33h30V20H0z"/>'],
+    pl: ['Polski', 'Wybierz język', 'Karty są w języku aplikacji w telefonie.', 'Zamknij', '<path fill="#fff" d="M0 0h30v20H0z"/><path fill="#dc143c" d="M0 10h30v10H0z"/>'],
+    ca: ['Català', 'Tria l’idioma', 'Les cartes surten en l’idioma que tingui l’app al mòbil.', 'Tanca', '<path fill="#fcdd09" d="M0 0h30v20H0z"/><path stroke="#da121a" stroke-width="2.22" d="M0 3.33h30M0 7.78h30M0 12.22h30M0 16.67h30"/>'],
+    nb: ['Norsk', 'Velg språk', 'Kortene vises på språket appen har på telefonen.', 'Lukk', '<path fill="#ba0c2f" d="M0 0h30v20H0z"/><path stroke="#fff" stroke-width="5" d="M10.9 0v20M0 10h30"/><path stroke="#00205b" stroke-width="2.5" d="M10.9 0v20M0 10h30"/>'],
+    tr: ['Türkçe', 'Dilini seç', 'Kartlar, telefondaki uygulamanın dilinde görünür.', 'Kapat', '<path fill="#e30a17" d="M0 0h30v20H0z"/><circle cx="11" cy="10" r="5" fill="#fff"/><circle cx="12.4" cy="10" r="4" fill="#e30a17"/><path fill="#fff" d="M19.9 10l-4.1 1.35 2.55-3.5v4.3l-2.55-3.5z"/>']
+  };
+  function sabe(tag) {
+    var x = String(tag || ''), l = /^pt/i.test(x) ? (/BR/i.test(x) ? 'pt-BR' : 'pt') : /^n[on]/i.test(x) ? 'nb' : x.slice(0, 2).toLowerCase();
+    return LENGUAS.hasOwnProperty(l) ? l : '';
+  }
+  var elegido = sabe(parametro('l')), delMovil = '', deLaTele = 'en';
+  try { elegido = elegido || sabe(localStorage.getItem('partygo.idioma')); } catch (e) {}
+  [].concat(navigator.languages || [], navigator.language || 'es').some(function (x) { var l = sabe(x); if (l) deLaTele = l; return !!l; });
+  var lang = elegido || deLaTele, pregunta = !elegido; // `pregunta`: nadie ha elegido todavía en esta tele
+  function T() { return TEXTOS[lang]; }
   function $(id) { return document.getElementById(id); }
   function fmt(s, x) { return s.replace('%s', x); }
   function ver(el, si) { el.classList[si ? 'remove' : 'add']('oculto'); }
@@ -684,7 +755,7 @@
   // La letra de la derecha, la más grande con la que cabe todo (cada idioma ocupa lo suyo).
   function encaja() {
     var l = $('lado'), e = $('espera'), hay = e.clientHeight - 2 * parseFloat(getComputedStyle(e).paddingTop), i;
-    if (document.body.className.indexOf('depie') >= 0) hay -= $('cajaQr').offsetHeight + innerHeight * 0.04;
+    if (document.body.className.indexOf('depie') >= 0) hay -= $('cajaQr').offsetHeight + innerHeight * 0.02;
     var chicos = l.querySelectorAll('canvas[data-tienda]'), tx = l.querySelector('.baja > p');
     [].forEach.call(chicos, function (c) { c.style.width = c.style.height = '4em'; });
     l.style.maxHeight = 'none';
@@ -700,20 +771,28 @@
   var ws = null, codigo = null, llave = null, reintento = 0, reloj = null, finReloj = 0;
   try { var g0 = JSON.parse(sessionStorage.getItem('pgtv') || 'null'); if (g0) { codigo = g0.c; llave = g0.k; } } catch (e) {}
 
+  var espera = ['', false]; // lo último que se dijo, para repetirlo en otro idioma
   function pintaEspera(msg, mal) {
-    ver($('espera'), true); ver($('juego'), false); document.body.style.background = ''; forma();
+    if (enJuego()) cierraIdiomas();
+    ver($('espera'), true); ver($('juego'), false); ver($('lenguaJuego'), false); document.body.style.background = ''; forma();
     confeti(false); antes = null; sinBingo(); clearInterval(reloj);
-    document.documentElement.lang = lang;
-    var hay = !!(gente && gente.length), t = T();
-    $('espera').className = (hay ? 'conGente' : '') + (mal ? ' sinRed' : '');
+    var hay = !!(gente && gente.length), t; espera = [msg, mal];
+    if (!hay) delMovil = '';
+    lang = elegido || delMovil || deLaTele; t = T(); document.documentElement.lang = lang;
+    $('espera').className = (hay ? 'conGente' : '') + (mal ? ' sinRed' : '') + (idAbierto ? ' eligiendo' : '');
     $('esTit').textContent = hay ? textoUnido() : t.esc;
     $('esCam').textContent = hay ? t.falta : t.cam;
     $('paso').innerHTML = t.paso; ver($('paso'), !hay);
     $('esO').getElementsByTagName('span')[0].textContent = t.o; ver($('esO'), !hay);
     var baja = $('lado').querySelector('.baja > p'); baja.firstChild.textContent = t.baja[0]; baja.lastChild.textContent = t.baja[1];
     $('codigo').textContent = codigo || '····';
-    $('estado').textContent = msg || ''; ver($('estado'), !!msg);
-    pintaQr(); pintaGente(); botones(); encaja(); sitioAvisos();
+    $('estado').textContent = msg ? t[msg] : ''; ver($('estado'), !!msg);
+    pintaQr(); pintaGente(); botones(); pintaLengua();
+    // Al abrir en una tele nueva, los idiomas; en cuanto entra alguien (o si no hay conexión y hay que decirlo), lo de siempre.
+    if (hay) pregunta = false;
+    if (idAuto && (hay || mal)) cierraIdiomas(); else if (pregunta && !mal && !idAbierto) abreIdiomas(true);
+    if (idAbierto) encajaIdiomas(); else encaja();
+    sitioAvisos();
   }
   function enJuego() { return !$('juego').classList.contains('oculto'); }
   function textoUnido() { return gente && gente[manda] && T().elige ? fmt(T().elige, gente[manda]) : T().unido; }
@@ -830,7 +909,7 @@
         if (m.c !== codigo) { gente = gente && []; dormidos = []; salaG = null; estan = {}; estanEn = ''; } else if (!estan) setTimeout(function () { estan = estan || {}; }, 1500);
         codigo = m.c; llave = m.k;
         try { sessionStorage.setItem('pgtv', JSON.stringify({ c: codigo, k: llave })); } catch (e) {}
-        if (!enJuego()) pintaEspera(); else if (visto) pinta(visto, 0);
+        if (!enJuego()) pintaEspera(); else repinta();
       } else if (m.t === 'tv_gente') {
         gente = Array.isArray(m.g) ? m.g.map(function (x) { return String(x).slice(0, 24); }) : [];
         manda = typeof m.a === 'number' ? m.a : 0;
@@ -843,7 +922,7 @@
         if (codigoSala()) { if (bg) bgDatos(); else pintaMarcador(visto, false); }
         repasaGente();
       } else if (m.t === 'tv_movil') {
-        if (gente === null) pintaEspera(T().unido); // relé antiguo
+        if (gente === null) pintaEspera('unido'); // relé antiguo
       } else if (m.t === 'tv_ver') {
         if (m.s && m.s.ti) pinta(m.s, (m.ed || 0) / 1000); else pintaEspera();
         repasaGente();
@@ -851,13 +930,13 @@
         pintaEspera(); repasaGente();
       } else if (m.t === 'tv_caducada') {
         try { sessionStorage.removeItem('pgtv'); } catch (e) {}
-        codigo = llave = null; gente = []; dormidos = []; salaG = null; pintaEspera(T().conectando);
+        codigo = llave = null; gente = []; dormidos = []; salaG = null; pintaEspera('conectando');
         ws.send(JSON.stringify({ t: 'tv_abrir' })); // la tele se quedó encendida horas: otro código, sin tocar nada
       }
     };
     ws.onclose = function () {
       ws = null;
-      if (!enJuego()) pintaEspera(T().sinRed, true); // en partida sigue viéndose lo último mientras vuelve
+      if (!enJuego()) pintaEspera('sinRed', true); // en partida sigue viéndose lo último mientras vuelve
       setTimeout(conectar, Math.min(15000, 1000 * Math.pow(2, reintento++)));
     };
   }
@@ -883,13 +962,14 @@
     el.style.overflowWrap = el.style.wordWrap = ''; // ni con la letra más pequeña: ahora sí, que se parta
     for (i = 7; i >= 3 && !cabe(); i -= 0.6) ga.style.fontSize = i + 'vh';
   }
-  var tope = 22, antes = null, puntos = {}, juegoVisto = '', visto = null;
+  var tope = 22, antes = null, puntos = {}, juegoVisto = '', visto = null, vistoEn = 0;
 
   // Las carátulas: c/<idioma>/<juego>.webp, una carpeta por idioma (trabajo/caratulas_4_18/tele.py). Brasil usa las de Portugal
   // menos las dos que cambian de título. Un idioma sin carpeta, las inglesas; si falta una, no sale nada.
   var ARTE = { es: 1, en: 1, fr: 1, de: 1, it: 1, pt: 1, nl: 1, pl: 1, ca: 1, nb: 1, tr: 1 }, ARTE_BR = { voted_out: 1, mishmash: 1 };
   // El Bingo se llama igual en todos los idiomas menos en turco («Tombala»): una carátula para los demás.
-  function arte(j) { return j === 'bingo' ? (lang === 'tr' ? 'tr' : 'en') : lang === 'pt-BR' ? (ARTE_BR[j] ? 'pt-BR' : 'pt') : ARTE[lang] ? lang : 'en'; }
+  // La carátula lleva el nombre pintado: va en el idioma del móvil, como el título y las cartas.
+  function arte(j) { var l = delMovil || lang; return j === 'bingo' ? (l === 'tr' ? 'tr' : 'en') : l === 'pt-BR' ? (ARTE_BR[j] ? 'pt-BR' : 'pt') : ARTE[l] ? l : 'en'; }
   var img = $('caratula'), sinCaratula = {};
   img.onerror = function () { sinCaratula[img.getAttribute('src')] = 1; ver($('portada'), false); requestAnimationFrame(ajusta); };
   img.onload = function () { requestAnimationFrame(ajusta); };
@@ -1090,9 +1170,10 @@
   function marca(x, si) { pon(x, 'i', si ? 'marca-si' : 'marca-no', si ? '' : '×'); }
 
   function pinta(s, edad) {
-    edad = edad || 0; visto = s; forma();
-    if (s.lang && TEXTOS[s.lang]) lang = s.lang;
-    document.documentElement.lang = lang;
+    edad = edad || 0; visto = s; vistoEn = Date.now() - edad * 1000;
+    if (!enJuego()) { cierraIdiomas(); pregunta = false; }
+    forma(); delMovil = sabe(s.lang) || delMovil; lang = elegido || delMovil || deLaTele;
+    document.documentElement.lang = lang; pintaLengua();
     ver($('espera'), false); ver($('juego'), true);
     fondo(s.col);
     if (juegoVisto !== s.j) { puntos = {}; juegoVisto = s.j; }
@@ -1201,11 +1282,90 @@
     cv.removeAttribute('data-qr'); lienzoQr(cv, enlaceQr(sala), Math.min(w, h)); cv.setAttribute('aria-label', T().esc + ' · ' + sala);
   }
 
+  // Todo otra vez, tal como está: al cambiar de idioma o al volver la conexión. El reloj y el bombo siguen por donde iban.
+  function repinta() { if (!enJuego()) pintaEspera(espera[0], espera[1]); else if (visto) pinta(visto, (Date.now() - vistoEn) / 1000); }
+
+  // ---------- Elegir el idioma ----------
+  var idAbierto = false, idAuto = false, idReloj = 0, idFirma = '', asomado = 0, raton = '';
+  function bandera(padre, l) { pon(padre, 'span', 'bandera').innerHTML = '<svg viewBox="0 0 30 20" preserveAspectRatio="none" aria-hidden="true">' + LENGUAS[l][4] + '</svg>'; }
+  function pintaLengua() {
+    if (idFirma === lang) return; idFirma = lang;
+    [].forEach.call(document.querySelectorAll('.lengua'), function (b) {
+      vacia(b); bandera(b, lang); pon(b, 'span', '', LENGUAS[lang][0]); b.setAttribute('aria-label', LENGUAS[lang][0] + '. ' + LENGUAS[lang][1]);
+    });
+    if (idAbierto) pintaIdiomas();
+  }
+  function pintaIdiomas() {
+    var x = $('idLista'), n = LENGUAS[lang]; vacia(x);
+    $('idTit').textContent = n[1]; $('idNota').textContent = n[2]; $('idCierra').setAttribute('aria-label', n[3]);
+    $('idOtro').textContent = LENGUAS.en[1]; ver($('idOtro'), lang !== 'en'); // en inglés también: quien no entienda el de arriba, que sepa qué es
+    Object.keys(LENGUAS).forEach(function (l) {
+      var b = pon(x, 'button', l === lang ? 'si' : ''); b.type = 'button'; b.lang = l; b.setAttribute('aria-pressed', String(l === lang));
+      bandera(b, l); pon(b, 'span', 'nom', LENGUAS[l][0]); pon(b, 'i', 'marca-si');
+      b.onclick = function () { eligeIdioma(l); };
+    });
+  }
+  // `solo`: se ha abierto sola (la primera vez). Si nadie la toca, se quita y deja ver el código y cómo se entra; la próxima vez, otra vez.
+  function abreIdiomas(solo) {
+    idAbierto = true; idAuto = !!solo;
+    var c = $('idiomas'), j = enJuego(); (j ? $('capa') : $('espera')).appendChild(c);
+    pintaIdiomas(); ver(c, true); ver($('capa'), j); if (!j) $('espera').classList.add('eligiendo'); ver($('lenguaJuego'), false);
+    encajaIdiomas(); esperaIdiomas(); $('idLista').querySelector('.si').focus();
+  }
+  function cierraIdiomas() {
+    if (!idAbierto) return;
+    idAbierto = idAuto = false; clearTimeout(idReloj);
+    ver($('idiomas'), false); ver($('capa'), false); $('espera').classList.remove('eligiendo');
+  }
+  function esperaIdiomas() { clearTimeout(idReloj); if (idAuto) idReloj = setTimeout(dejaIdiomas, 45000); }
+  function dejaIdiomas() { pregunta = false; cierraIdiomas(); if (!enJuego()) { encaja(); sitioAvisos(); } }
+  function eligeIdioma(l) {
+    elegido = l; try { localStorage.setItem('partygo.idioma', l); } catch (e) {}
+    pregunta = false; cierraIdiomas(); if (enJuego()) lang = l; repinta();
+  }
+  // La letra más grande con la que caben los doce, enteros.
+  function encajaIdiomas() {
+    var c = $('idiomas'), j = enJuego(), e = $('espera'), hay = j ? innerHeight * 0.94 : e.clientHeight - 2 * parseFloat(getComputedStyle(e).paddingTop), i;
+    if (!j && document.body.className.indexOf('depie') >= 0) hay -= $('cajaQr').offsetHeight + innerHeight * 0.02;
+    function caben() { return [].every.call(c.querySelectorAll('.nom'), function (n) { return n.scrollWidth <= n.clientWidth + 1; }); }
+    for (i = 4.3; i > 1.6; i -= 0.1) { c.style.fontSize = i + 'vmin'; if (c.scrollHeight <= hay && caben()) break; }
+  }
+  [].forEach.call(document.querySelectorAll('.lengua'), function (b) { b.onclick = function () { abreIdiomas(false); }; });
+  $('idCierra').onclick = dejaIdiomas;
+  $('capa').onclick = function (e) { if (e.target === this) dejaIdiomas(); };
+  // En partida, el botón asoma unos segundos cuando alguien toca algo; el resto del tiempo, la pantalla es del juego.
+  function asoma() {
+    esperaIdiomas(); if (!enJuego() || idAbierto) return;
+    ver($('lenguaJuego'), true); clearTimeout(asomado); asomado = setTimeout(function () { ver($('lenguaJuego'), false); }, 5000);
+  }
+  // Un navegador también avisa del ratón cuando lo que se mueve es la página: solo cuenta si ha cambiado de sitio.
+  document.addEventListener('mousemove', function (e) { var p = e.screenX + ',' + e.screenY, igual = raton === p || !raton; raton = p; if (!igual) asoma(); });
+  document.addEventListener('touchstart', asoma);
+  // El mando de la tele: flechas, OK y Atrás (27 y 8 en un teclado, 461 en LG, 10009 en Samsung).
+  document.addEventListener('keydown', function (e) {
+    var k = e.keyCode, flecha = k >= 37 && k <= 40, ya = document.activeElement, b, i, n;
+    asoma();
+    if (idAbierto) {
+      if (k === 27 || k === 8 || k === 461 || k === 10009) { e.preventDefault(); dejaIdiomas(); return; }
+      if (!flecha) return;
+      b = [].slice.call($('idLista').children); i = b.indexOf(ya); e.preventDefault();
+      if (ya === $('idCierra')) n = k === 40 ? 1 : -1; // desde la ✕ solo se baja
+      else if (i < 0) n = b.indexOf($('idLista').querySelector('.si'));
+      else { n = i + (k === 37 ? -1 : k === 39 ? 1 : k === 38 ? -2 : 2); if (n < 0) { $('idCierra').focus(); return; } if (n >= b.length) n = i; }
+      if (n >= 0) b[n].focus();
+      return;
+    }
+    b = []; ['.lengua', '.pantalla'].forEach(function (c) { [].forEach.call(document.querySelectorAll(c), function (x) { if (x.offsetWidth > 0) b.push(x); }); }); // el idioma, el primero
+    if (!b.length || !(flecha || (k === 13 && b.indexOf(ya) < 0))) return;
+    e.preventDefault(); b[(b.indexOf(ya) + (k === 37 || k === 38 ? b.length - 1 : 1) + (b.indexOf(ya) < 0 && (k === 37 || k === 38) ? 1 : 0)) % b.length].focus();
+  });
+
   function aPantallaCompleta() { var d = document.documentElement, f = d.requestFullscreen || d.webkitRequestFullscreen; if (f) { var p = f.call(d); if (p && p['catch']) p['catch'](function () {}); } }
   [].forEach.call(document.querySelectorAll('.pantalla'), function (b) { b.onclick = aPantallaCompleta; });
   document.addEventListener('fullscreenchange', botones); document.addEventListener('webkitfullscreenchange', botones);
   addEventListener('resize', function () {
-    if (!enJuego()) { forma(); pintaQr(); pintaGente(); encaja(); sitioAvisos(); return; }
+    if (!enJuego()) { forma(); pintaQr(); pintaGente(); if (idAbierto) encajaIdiomas(); else encaja(); sitioAvisos(); return; }
+    if (idAbierto) encajaIdiomas();
     var c = document.body.className; forma(); document.body.className += (/(^| )(sala|fin)( |$)/.exec(c) || ['']).slice(0, 1)[0];
     pintaGente(); var s = visto && visto.sala && /^[A-Z0-9]{4,6}$/.test(visto.sala) ? visto.sala : '', grande = !$('salaQr').classList.contains('oculto');
     pintaUnete(s, !grande); sitioAvisos();
@@ -1215,7 +1375,7 @@
   function despierta() { if (navigator.wakeLock) navigator.wakeLock.request('screen')['catch'](function () {}); }
   despierta(); document.addEventListener('visibilitychange', function () { if (!document.hidden) despierta(); });
 
-  pintaEspera(T().conectando);
+  pintaEspera('conectando');
   conectar();
 })();
 </script>
